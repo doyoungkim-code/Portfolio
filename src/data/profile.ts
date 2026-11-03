@@ -2,7 +2,7 @@ export const profile = {
   nameKr: '김도영',
   nameEn: 'KIM DOYOUNG',
   role: 'Backend Developer',
-  slogan: 'Solid Backend & AI-Ready Engineer',
+  slogan: 'From Java Backend to Real Users',
   email: 'ehehkwat1@naver.com',
   github: 'doyoungkim-code',
   githubUrl: 'https://github.com/doyoungkim-code',
@@ -20,9 +20,14 @@ export interface Vital {
   label: string
 }
 
-export const heroVitals: Vital[] = [
-  { value: 150, suffix: '+', label: '누적 실사용자' },
-  { value: 3, prefix: 'TOP ', label: '전국 전시발표회 · 117팀' },
-  { value: 2, label: '스토어 출시 · 원스토어 & 앱스토어' },
-  { value: 290, suffix: '+', label: '본인 커밋 · 프로젝트 2개' },
+export interface Strength {
+  title: string
+  proof: string
+}
+
+/** 첫 화면 강점 — 근거가 이 사이트의 프로젝트 페이지에 있는 것만 */
+export const heroStrengths: Strength[] = [
+  { title: '실제 사용자의 환경까지 가져갑니다', proof: '스토어 2곳 출시 · 150명 이상 사용 · 권한 없는 강의실 PC 설치' },
+  { title: '데이터를 바꾸기 전에 쓰는 곳부터 봅니다', proof: '회원탈퇴 재설계 · 출시 후 탈퇴 오류 없음' },
+  { title: '말이 아니라 실행 결과로 정합니다', proof: '노트북 실행으로 온디바이스 결정 · 전국 3위 (117팀)' },
 ]

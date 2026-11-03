@@ -31,7 +31,8 @@
         '<input class="fld" type="text" placeholder="이메일" data-field="email" autocomplete="off" />' +
         '<label class="fld-label">비밀번호</label>' +
         '<div class="fld-wrap">' +
-        '<input class="fld" type="' + (pwVisible ? 'text' : 'password') + '" placeholder="비밀번호" data-field="pw" />' +
+        /* type=password를 쓰면 브라우저가 자동 시연을 실제 로그인으로 보고 저장 팝업을 띄운다 — 표시만 CSS로 가림 */
+        '<input class="fld' + (pwVisible ? '' : ' fld--masked') + '" type="text" placeholder="비밀번호" data-field="pw" autocomplete="off" spellcheck="false" />' +
         '<button class="fld-eye" data-action="login-eye" aria-label="비밀번호 표시">' + S.icon(pwVisible ? 'eyeOff' : 'eye', 20) + '</button>' +
         '</div></div>' +
         '<button class="login-btn" data-action="login-submit">로그인</button>' +

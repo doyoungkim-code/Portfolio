@@ -316,6 +316,7 @@ html[data-theme="dark"] .splash-tile { background: rgba(31, 27, 29, 0.95); }
 }
 .fld::placeholder { color: var(--on-surface); opacity: 0.5; }
 .fld:focus { box-shadow: 0 0 0 2px var(--primary); }
+.fld--masked { -webkit-text-security: disc; }
 .fld-wrap { position: relative; }
 .fld-wrap .fld { padding-right: 46px; }
 .fld-eye {

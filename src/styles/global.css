@@ -215,6 +215,11 @@ body::-webkit-scrollbar-thumb:hover{background:#4C556E}
 .pf-cover__lead{font-weight:300;font-size:15.5px;line-height:1.8;color:var(--d-ink2);margin:0 auto 6px;max-width:820px;text-wrap:balance}
 .pf-cover__lead b{font-weight:500;color:var(--d-ink)}
 .pf-coverlinks--hero{margin-top:34px}
+.pf-strengths{display:grid;gap:16px;margin:34px auto 0;max-width:620px;text-align:left}
+.pf-strengths li{display:grid;grid-template-columns:34px 1fr;column-gap:8px}
+.pf-strengths i{grid-row:span 2;font-style:normal;font-family:var(--font-disp);font-size:13px;line-height:1.7;letter-spacing:.08em;color:var(--accent)}
+.pf-strengths b{font-weight:500;font-size:18px;line-height:1.5;color:var(--d-ink)}
+.pf-strengths span{font-weight:300;font-size:14.5px;line-height:1.6;color:var(--d-ink2)}
 
 /* 핵심 수치 (헤어라인 구분) */
 .pf-vitals{display:flex;justify-content:center;margin-top:52px}
@@ -635,7 +640,8 @@ html.fixed-canvas .pf-3d{left:0;right:0}
   #cv-about{justify-content:flex-start;text-align:left;padding-left:230px;padding-right:40px}
   #cv-about .pf-cover__in{max-width:700px;margin:0}
   #cv-about .pf-display{white-space:nowrap}
-  #cv-about .pf-vitals span{white-space:nowrap;font-size:12.5px}
+  #cv-about .pf-strengths{margin-left:0}
+  #cv-about .pf-cover__sub .pf-br{display:block}
   #cv-about .pf-cover__num{display:none}
   #cv-about .pf-cover__bg img{opacity:1;filter:none}
   #cv-about .pf-cover__bg::after{
@@ -646,10 +652,6 @@ html.fixed-canvas .pf-3d{left:0;right:0}
   #cv-about::before{opacity:.5}
   #cv-about .pf-display{font-size:84px}
   html.fixed-canvas #cv-about .pf-display{font-size:84px}
-  #cv-about .pf-cover__desc .pf-br{display:block}
-  #cv-about .pf-vitals{justify-content:flex-start;margin-top:44px}
-  #cv-about .pf-vitals>div{padding:4px 18px}
-  #cv-about .pf-vitals>div:first-child{padding-left:0}
   #cv-about .pf-coverlinks{justify-content:flex-start}
 }
 
@@ -742,7 +744,9 @@ html.fixed-canvas .pf-3d{left:0;right:0}
 #cv-skills .pf-cover__sub{margin-top:22px}
 #cv-skills .pf-panel{margin-top:22px}
 @media(min-width:861px){#cv-skills .pf-srow{grid-template-columns:290px 1fr;padding:9px 0}}
-#cv-skills .pf-techstrip{margin-top:16px}
+#cv-skills .pf-techstrip{margin-top:8px}
+.pf-skillgroups{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 56px;margin-top:18px}
+.pf-skillgroups h3{font-weight:500;font-size:13px;letter-spacing:.04em;color:var(--d-ink2);text-align:center}
 #cv-skills .pf-covermeta--tight{margin-top:10px}
 /* 수상 배너가 들어간 PROJECT 02 커버 — 900px에 맞춰 간격 축소 */
 #cv-p2 .pf-award{margin-top:14px}
@@ -909,7 +913,10 @@ html.fixed-canvas .pf-3d{left:0;right:0}
 /* 문제 → 해결 → 결과 */
 .psr__item{padding:14px 0 18px;border-bottom:1px solid var(--d-line)}
 .psr__title{font-weight:700;font-size:16.5px;color:var(--d-ink);margin-bottom:10px}
-.psr__grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px}
+.psr__grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 22px}
+.psr__cell:last-child:nth-child(odd){grid-column:1/-1}
+.psr{padding-right:14px}
+.psr__cell p,#cv-about .pf-cover__sub,.pf-strengths{word-break:keep-all}
 .psr__cell b{display:block;font-family:var(--font-disp);font-weight:400;font-size:10.5px;letter-spacing:.26em;margin-bottom:6px}
 .psr__cell--p b{color:#F07A7A}
 .psr__cell--s b{color:#46BE8C}
@@ -917,6 +924,17 @@ html.fixed-canvas .pf-3d{left:0;right:0}
 .pf-cover--alt .psr__cell--r b{color:var(--pur)}
 .psr__cell p{font-size:13.5px;line-height:1.7;color:var(--d-ink2)}
 .psr__cell--r p{color:var(--d-ink)}
+.psr__cell--c b{color:#F2B56B}
+.psr__cell--o b,.psr__cell--l b{color:var(--d-ink3)}
+.psr__cell--d b{color:#46BE8C}
+.dt-subhead{font-weight:700;font-size:15px;color:var(--d-ink);margin:22px 0 4px;padding:0 10px}
+.dt-evidence{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px}
+.dt-evidence a{font-size:12.5px;color:var(--accent);border-bottom:1px solid transparent;transition:border-color .2s ease}
+.dt-evidence a:hover{border-bottom-color:currentColor}
+.pf-cover--alt .dt-evidence a{color:var(--pur)}
+@media(max-width:600px){
+  .psr__grid{grid-template-columns:1fr}
+}
 
 /* 모바일·태블릿: 디바이스 → 단계 스트립 → 탭 패널 세로 스택, 카메라 확대 없음 */
 @media(max-width:1023px){

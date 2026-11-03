@@ -2,7 +2,7 @@ import { Cover } from '../components/Cover'
 import { DisplayTitle } from '../components/DisplayTitle'
 import { Reveal } from '../components/Reveal'
 import { TechIcon, TechStrip } from '../components/TechIcon'
-import { alsoKeys, highlightLine, skillRows } from '../data/skills'
+import { highlightLine, skillGroups, skillRows } from '../data/skills'
 
 export function Skills() {
   return (
@@ -23,7 +23,14 @@ export function Skills() {
         </div>
       </Reveal>
       <Reveal delay={0.24}>
-        <TechStrip keys={alsoKeys} />
+        <div className="pf-skillgroups">
+          {skillGroups.map((g) => (
+            <div key={g.label}>
+              <h3>{g.label}</h3>
+              <TechStrip keys={g.keys} compact />
+            </div>
+          ))}
+        </div>
       </Reveal>
       <Reveal className="pf-covermeta pf-covermeta--tight" delay={0.3}>
         <p>{highlightLine}</p>

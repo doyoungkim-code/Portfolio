@@ -5,6 +5,18 @@
 
 ---
 
+## 근거 확인 대기 (2026-11-03)
+
+아래 설명은 받아 둔 SSABREE_TIME 저장소(모든 브랜치)에서 확인되지 않았다. 다른 저장소의 근거를 확인할 때까지 문구를 고치거나 새 위치에 노출하지 않는다.
+
+- HOT 게시판 Redis 3분 TTL 캐시 — `PostService.findHotPostsPaged`에 "Redis 캐시 비활성화 - DB 직접 조회" 주석
+- 인기 검색어 Redis Sorted Set — 호출 이력 없음, `SearchHistoryRepository.findPopularKeywords` 사용
+- 대댓글 재귀 CTE — `WITH RECURSIVE` 검색 결과 없음
+
+Skills 표기 기준: AWS·Nginx·Docker는 "팀 환경에서 사용". React·Vue·MySQL·HTML·JS는 연결되는 프로젝트 근거가 없어 사이트에서 제외.
+
+---
+
 ## 1. 기본 정보
 
 ```
@@ -62,7 +74,7 @@ AI 도구를 활용하는 개발 습관으로 **AI 활용 능력까지 갖춘** 
 | RDBMS(MySQL 등) 설계 개발 | 필수 | ERD 3차 반복, 15+ 엔티티 스키마 설계, MySQL·PostgreSQL | ✅ 스킬 카드 "RDBMS 설계" 명시 |
 | HTML5, JavaScript & jQuery | 필수 | HTML5·JavaScript·Vue.js ○ / **jQuery는 미경험 → 언급 금지** | ✅ 태그에 HTML5·JS |
 | 포트폴리오 제출 | 필수 | 이 포트폴리오 (URL) | ✅ |
-| AI 모델 연동·활용 (PyTorch 등) | 우대 | 팀원이 만든 AI 모델(Whisper·NLLB-200 등)을 17GB 설치 파일로 패키징 — 모델 개발·운용은 팀원 / OpenAI API·MCP는 **미경험** | ✅ 스킬 하단 리스트 |
+| AI 모델 연동·활용 (PyTorch 등) | 우대 | 팀원이 만든 AI 모델(Whisper·NLLB-200 등)을 설치 파일(2~3GB)과 첫 실행 설치(합계 약 17GB)로 패키징 — 모델 개발·운용은 팀원 / OpenAI API·MCP는 **미경험** | ✅ 스킬 하단 리스트 |
 | 클라우드 서비스 개발·운영 (AWS 등) | 우대 | SSABREE는 팀원이 AWS EC2에 배포·운영 (본인은 그 환경에서 개발) → **본인 경험으로 쓰지 않음** | ✅ 프로젝트에 "팀" 주어로만 표기 |
 | MLOps/DevOps 자동화 | 우대 | Docker + 3단계 빌드 파이프라인(번역의 민족) / CI/CD 구축은 팀원 담당 → **본인 경험으로 쓰지 않음** | ✅ "빌드 자동화"로 표현 |
 | SW 개발 전공 | 우대 | 정보통신공학과 | ✅ Journey |
@@ -127,7 +139,7 @@ AI 도구를 활용하는 개발 습관으로 **AI 활용 능력까지 갖춘** 
 - 레포: https://github.com/doyoungkim-code/Bunmin · 데모: `public/demo/bunmin/`
 - 본인 ~132커밋
 - 8주 · 6인 · 팀장
-- 17GB 단일 setup.exe 패키징
+- 설치 파일(setup.exe) 2~3GB + 첫 실행 모델 13~14GB, 합계 약 17GB ("17GB 단일 설치 파일"은 틀린 표현, 2026-10-28 본인 정정)
 
 ### 담당 영역 (본인 작업으로 확인된 것만 — 이전 문서의 생명주기·TURN·로컬추론 항목은 폐기)
 1. **팀장 리딩** — AI·Frontend·Backend 통합 지점(배포·일정·역할) 조율과 책임
@@ -138,7 +150,7 @@ AI 도구를 활용하는 개발 습관으로 **AI 활용 능력까지 갖춘** 
 ### 트러블슈팅 (자소서에서 확보, 2026-08-29)
 1. **고사양 서버 미지원 → 온디바이스 피벗** — 2초 이내 목표는 유지한 채 3주간 검증 후 노트북 단일 구동으로 전환, 명세·일정 재편
 2. **개발 환경에선 되던 AI 기능이 설치본에서 멈춤** — 개발 PC vs 설치 PC 차이를 대조하며 수정, "다른 PC에서도 되는지" 검증을 배포 절차에 포함
-3. **관리자 권한 없는 강의실 PC 설치 실패** — per-user 설치 전환 + 디스크 사전 체크, 17GB 단일 setup.exe
+3. **관리자 권한 없는 강의실 PC 설치 실패** — per-user 설치 전환 + 디스크 사전 체크, 2~3GB setup.exe + 첫 실행 모델 다운로드
 - `TODO`: 2번의 구체적 원인(경로/리소스/권한 등)은 기억나면 보강
 
 ### 회고 (본인 경험 기반으로 유지)

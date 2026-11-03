@@ -29,11 +29,16 @@ export const skillRows: SkillRow[] = [
   },
 ]
 
-/** 보조 스택 — 아이콘 스트립으로 표시 */
-export const alsoKeys: TechKey[] = [
-  'aws', 'nginx', 'python', 'fastapi', 'electron', 'docker',
-  'git', 'mysql', 'html', 'js', 'react', 'vue',
+export interface SkillGroup {
+  label: string
+  keys: TechKey[]
+}
+
+/** 주력 외 기술 — 프로젝트와 연결되는 것만, 본인 몫과 팀 환경을 구분해 표시 */
+export const skillGroups: SkillGroup[] = [
+  { label: '사용해 봄', keys: ['python', 'fastapi', 'electron', 'git'] },
+  { label: '팀 환경에서 사용', keys: ['aws', 'nginx', 'docker'] },
 ]
 
 export const highlightLine =
-  '팀이 만든 AI 모델을 17GB 설치 파일로 패키징 — 빌드 자동화(3단계 패키징 파이프라인)'
+  '팀이 만든 AI 모델을 설치 파일(2~3GB)과 첫 실행 설치(합계 약 17GB)로 패키징 — 빌드 자동화(3단계 패키징 파이프라인)'

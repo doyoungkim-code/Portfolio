@@ -28,10 +28,10 @@ export function BunminArch() {
           /* 배포 파이프라인 (본인) — 바닥판 왼쪽 위 대각선 */
           { id: 'pyinstaller', detail: '본인 — FastAPI 백엔드를 Python 미설치 PC에서도 도는 단일 실행 파일(exe)로 패키징', x: -200, y: 0, ...S, title: 'PyInstaller', sub: 'Python → 단일 exe', icon: 'python', mine: true, label: 'above' },
           { id: 'builder', detail: '본인 — Electron 앱 빌드 (UI + 백엔드 exe 번들)', x: -200, y: 120, ...S, title: 'electron-builder', sub: 'UI + 백엔드 번들', icon: 'electron', mine: true, label: 'above' },
-          { id: 'inno', detail: '본인 — 17GB 모델 포함 단일 setup.exe. 관리자 권한 없는 per-user 설치, 설치 전 디스크 용량 사전 체크', x: -200, y: 240, ...S, title: 'Inno Setup', sub: '17GB setup.exe · 디스크 체크', icon: FaBoxOpen, iconColor: '#F2C94C', mine: true, label: 'above' },
+          { id: 'inno', detail: '본인 — 작은 모델까지 담은 2~3GB setup.exe. 관리자 권한 없는 per-user 설치, 설치 전 디스크 용량 사전 체크', x: -200, y: 240, ...S, title: 'Inno Setup', sub: '2~3GB setup.exe · 디스크 체크', icon: FaBoxOpen, iconColor: '#F2C94C', mine: true, label: 'above' },
           /* 강의자 PC 위 */
           { id: 'electron', detail: '팀원 담당 — 강의자 화면 UI. 로컬 FastAPI와 localhost로 통신', x: 40, y: 40, ...S, title: 'Electron 앱', sub: '강의자 화면 UI (팀원)', icon: 'electron', muted: true, label: 'above' },
-          { id: 'download', detail: '본인 — 대용량 AI 모델의 다운로드 · 설치 과정을 비개발자도 통과할 수 있는 사용자 플로우로 설계 · 구현', x: 40, y: 170, ...S, title: '모델 다운로드 · 설치', sub: '첫 실행 사용자 플로우', icon: FaDownload, iconColor: '#F2F4FA', mine: true, label: 'above' },
+          { id: 'download', detail: '본인 — 13~14GB 큰 AI 모델을 첫 실행 때 내려받는 과정을 비개발자도 통과할 수 있는 사용자 플로우로 설계 · 구현 (설치 후 합계 약 17GB)', x: 40, y: 170, ...S, title: '모델 다운로드 · 설치', sub: '첫 실행 사용자 플로우', icon: FaDownload, iconColor: '#F2F4FA', mine: true, label: 'above' },
           { id: 'fastapi', detail: '본인(일부) — 로컬에서 도는 FastAPI 서버 API 일부 구현', x: 170, y: 170, w: 90, d: 64, h: 36, title: 'FastAPI (로컬)', sub: 'PyInstaller exe · localhost', icon: 'fastapi', mine: true, label: 'below' },
           { id: 'qwen', detail: '팀원 담당 — Surya OCR → Qwen3-VL 번역으로 레이아웃을 보존한 번역 슬라이드 생성', x: 40, y: 300, ...S, title: 'Qwen3-VL', sub: 'Surya OCR → VLM 번역 (팀원)', icon: FaImage, iconColor: '#C9CFE0', muted: true, label: 'left' },
           { id: 'whisper', detail: '팀원 담당 — VAD로 발화 구간을 끊어 Whisper 한국어 음성 인식', x: 300, y: 40, ...S, title: 'Whisper', sub: '한국어 ASR', icon: FaMicrophone, iconColor: '#C9CFE0', muted: true, label: 'right' },
@@ -63,7 +63,7 @@ export function BunminFlow() {
           { pts: [[48, 320], [48, 410]], from: 'nmt', to: 'tts', label: '영어 텍스트', labelDx: 52, labelDy: 2 },
           { pts: [[48, 450], [48, 540]], from: 'tts', to: 'browser', label: '자막 · 음성 · 판서 · 커서 동기화', labelDx: 96, labelDy: 2, acc: true, flow: true },
           /* 2행: 설치 데이터 (본인) */
-          { pts: [[328, 60], [328, 150]], from: 'setup', to: 'peruser', label: '17GB 단일 파일', labelDx: 60, labelDy: 2, acc: true, flow: true },
+          { pts: [[328, 60], [328, 150]], from: 'setup', to: 'peruser', label: '2~3GB 설치 파일', labelDx: 60, labelDy: 2, acc: true, flow: true },
           { pts: [[328, 190], [328, 280]], from: 'peruser', to: 'disk', label: '관리자 권한 불필요', labelDx: 68, labelDy: 2, acc: true, flow: true },
           { pts: [[328, 320], [328, 410]], from: 'disk', to: 'first', label: '용량 사전 체크', labelDx: 58, labelDy: 2, acc: true, flow: true },
           { pts: [[328, 450], [328, 540]], from: 'first', to: 'ready', label: '모델 다운로드 · 설치', labelDx: 64, labelDy: 2, acc: true, flow: true },
@@ -74,10 +74,10 @@ export function BunminFlow() {
           { id: 'nmt', detail: '팀원 — NLLB-200 한 → 영 번역', step: 3, ...row(20, 2), title: 'NLLB-200', sub: '한 → 영 번역', icon: FaLanguage, iconColor: '#C9CFE0', muted: true, label: 'left' },
           { id: 'tts', detail: '팀원 — 영어 음성 합성', step: 4, ...row(20, 3), title: 'TTS', sub: '영어 음성 합성', icon: FaVolumeUp, iconColor: '#C9CFE0', muted: true, label: 'left' },
           { id: 'browser', detail: '팀원 — 자막 · TTS · 판서 · 커서를 수강자 브라우저에 동기화 (발화 → 자막 · 음성 목표 2초 이내)', step: 5, ...row(20, 4), title: '수강자 브라우저', sub: '자막 · 음성 · 슬라이드', icon: FaGlobe, iconColor: '#C9CFE0', muted: true, label: 'left' },
-          { id: 'setup', detail: '본인 — AI 모델까지 넣은 17GB 단일 setup.exe (Inno Setup)', step: 1, ...row(300, 0), title: 'setup.exe', sub: '모델 포함 17GB', icon: FaBoxOpen, iconColor: '#F2C94C', mine: true, label: 'left' },
+          { id: 'setup', detail: '본인 — 작은 AI 모델까지 담은 2~3GB setup.exe (Inno Setup)', step: 1, ...row(300, 0), title: 'setup.exe', sub: '작은 모델 포함 2~3GB', icon: FaBoxOpen, iconColor: '#F2C94C', mine: true, label: 'left' },
           { id: 'peruser', detail: '본인 — 관리자 권한 없는 강의실 PC에서도 설치되도록 per-user 설치로 전환', step: 2, ...row(300, 1), title: 'per-user 설치', sub: '강의실 PC', icon: FaDesktop, iconColor: '#F2F4FA', mine: true, label: 'left' },
           { id: 'disk', detail: '본인 — 설치 전 디스크 용량 사전 체크', step: 3, ...row(300, 2), title: '디스크 체크', sub: '설치 전 사전 체크', icon: FaHdd, iconColor: '#F2F4FA', mine: true, label: 'left' },
-          { id: 'first', detail: '본인 — 첫 실행 시 AI 모델 다운로드 · 설치 사용자 플로우', step: 4, ...row(300, 3), title: '첫 실행', sub: '모델 다운로드 · 설치', icon: FaDownload, iconColor: '#F2F4FA', mine: true, label: 'left' },
+          { id: 'first', detail: '본인 — 첫 실행 시 13~14GB AI 모델 다운로드 · 설치 사용자 플로우 (설치 후 합계 약 17GB)', step: 4, ...row(300, 3), title: '첫 실행', sub: '13~14GB 모델 다운로드', icon: FaDownload, iconColor: '#F2F4FA', mine: true, label: 'left' },
           { id: 'ready', detail: '설치 → 첫 실행까지 통과하면 강의 시작', step: 5, ...row(300, 4), title: '강의 시작 가능', sub: '설치 완료', icon: FaCheck, iconColor: '#46BE8C', mine: true, label: 'left' },
         ]}
         captionAt={[-620, 484]}

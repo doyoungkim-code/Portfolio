@@ -1,18 +1,35 @@
 import type { TechKey } from '../components/TechIcon'
 import type { FocusRect } from '../components/DemoStage'
 
+export interface Evidence {
+  label: string
+  url: string
+}
+
 export interface RowItem {
   no: string
   title: string
   desc: string
+  evidence?: Evidence[]
 }
 
+/** 근거가 없는 칸은 비워 둔다 — 값이 있는 칸만 화면에 표시된다 */
 export interface Trouble {
   title: string
   problem: string
-  solution: string
+  cause?: string
+  options?: string
+  decision?: string
+  solution?: string
   result: string
+  learned?: string
+  evidence?: Evidence[]
 }
+
+/* 커밋 고정 링크 — 코드가 바뀌어도 가리키는 줄이 유지된다 */
+const SSABREE_SRC =
+  'https://github.com/doyoungkim-code/SSABREE_TIME/blob/67bdd1e71809d06ccebcf1e6e34bee8ec6d5a855/backend/src/main/java/com/ssafy/ssabre'
+const BUNMIN_COMMIT = 'https://github.com/doyoungkim-code/Bunmin/commit'
 
 export interface Shot {
   src: string
@@ -30,7 +47,7 @@ export const project1 = {
   title: 'SSABREE TIME',
   sub: 'SSAFY 교육생 전용 폐쇄형 커뮤니티 + 팀 매칭 서비스 — 출시 후 150명 이상이 실제로 사용했습니다.',
   meta: '2026.01 – 2026.02 (6주) · 6인 · Backend (2명 중 1명)',
-  stack: ['java', 'spring', 'postgres', 'redis', 'aws', 'nginx'] as TechKey[],
+  stack: ['java', 'spring', 'postgres', 'redis'] as TechKey[],
   repoUrl: 'https://github.com/doyoungkim-code/SSABREE_TIME',
   demo: {
     path: 'demo/ssabree/index.html',
@@ -51,7 +68,7 @@ export const project1 = {
     } as Record<number, FocusRect>,
     title: 'SSABREE TIME 데모 — 갤럭시 폰 2대 실시간 동기화',
     steps: [
-      '앱 시작 — 스플래시 & Mattermost 인증 로그인',
+      '앱 시작 — 스플래시 & 로그인',
       '홈 대시보드 — 인사말 · D-Day · 모집 배너 · 식단 · 게시판',
       '게시판 — Hot 게시글 · 투표(Poll) · 좋아요 · 댓글/대댓글',
       'AI 콘텐츠 검열 — 부적절한 글은 싸피봇(Gemini)이 블라인드',
@@ -84,12 +101,18 @@ export const project1 = {
   ] as Shot[],
   retroUrl: 'https://dyomyo.tistory.com/118',
   roles: [
-    { no: '01', title: '인증/인가', desc: 'JWT Access(30분)+Refresh(1년) 이중 토큰, Mattermost 메신저로 인증 코드를 보내 입력받아 SSAFY 교육생만 가입, Spring Security 필터 체인.' },
+    { no: '01', title: '인증/인가', desc: 'JWT Access(30분)+Refresh(1년) 이중 토큰, Mattermost 메신저로 인증 코드를 보내 입력받아 SSAFY 교육생만 가입, Spring Security 필터 체인.', evidence: [{ label: '인증 코드', url: `${SSABREE_SRC}/auth/service/MattermostAuthService.java#L83` }] },
     { no: '02', title: '게시판 + 캐싱', desc: 'CRUD · 좋아요 · 스크랩 · 투표, 커서 기반 페이지네이션, HOT 게시판(Redis 3분 TTL), 인기 검색어(Sorted Set).' },
-    { no: '03', title: '실시간 채팅', desc: 'WebSocket STOMP 채팅 서버, 핸들러 레벨 JWT 검증.' },
+    { no: '03', title: '실시간 채팅', desc: 'WebSocket STOMP 채팅 서버, 핸들러 레벨 JWT 검증.', evidence: [{ label: 'JWT 검증', url: `${SSABREE_SRC}/chat/handler/StompHandler.java#L43-L61` }] },
     { no: '04', title: '팀/스터디 매칭', desc: '생성→모집→운영→종료 생명주기 API, 지원/수락/거절, Task 관리.' },
-    { no: '05', title: 'FCM 푸시', desc: 'Firebase Admin SDK 연동, 이벤트별 푸시, @Async 비동기 전송.' },
+    { no: '05', title: 'FCM 푸시', desc: 'Firebase Admin SDK 연동, 이벤트별 푸시, @Async 비동기 전송.', evidence: [{ label: '푸시 전송', url: `${SSABREE_SRC}/notification/service/FCMService.java#L19` }] },
     { no: '06', title: 'DB 설계 (공동)', desc: 'ERD 1~3차 반복(15+ 엔티티), 댓글 Soft Delete(트리 보존), 포트폴리오 CRUD · solved.ac 연동.' },
+  ] as RowItem[],
+  why: [
+    { no: '—', title: 'WebSocket STOMP', desc: 'Polling 대신 토픽 기반 구독/발행을 쓰고, WebSocket을 쓰지 못하는 환경을 위해 SockJS 폴백을 둠.', evidence: [{ label: '설정', url: `${SSABREE_SRC}/global/config/WebSocketConfig.java#L32` }] },
+    { no: '—', title: '@Async 푸시 분리', desc: 'API 응답이 푸시 전송을 기다리지 않도록 이벤트별 푸시를 비동기로 분리.' },
+    { no: '—', title: 'Mattermost 인증 코드', desc: 'SSAFY 교육생만 가입하게 하면서 서버가 Mattermost 비밀번호를 받지 않도록, 메신저로 인증 코드를 보내 입력받음.' },
+    { no: '—', title: '커서 페이지네이션', desc: '대량 게시글 조회를 고려해 커서 기반으로 목록을 조회.' },
   ] as RowItem[],
   tech: [
     { no: '—', title: 'PostgreSQL', desc: '대댓글 CTE 재귀 쿼리.' },
@@ -99,21 +122,30 @@ export const project1 = {
   troubles: [
     {
       title: '엔드포인트만 적힌 명세서 — API를 5차까지 고친 이유',
-      problem: '처음 명세서에 엔드포인트만 적어 두자 웹 · Android · iOS 팀의 요청에 맞춰 API를 5차까지 수정해야 했음.',
-      solution: 'Request · Response body를 필드 단위로 채워 넣고 Swagger로 문서화한 뒤로 재요청이 줄어듦. "문서는 개발 앞에 쓰는 것"을 배움.',
-      result: '클라이언트 재요청 감소',
+      problem: '웹 · Android · iOS 팀의 요청에 맞춰 API를 5차까지 수정해야 했음.',
+      cause: '처음 명세에 메서드와 엔드포인트만 적고 Request · Response body를 빠뜨림. DB를 API 설계보다 먼저 만들어 순서도 어긋남.',
+      solution: 'Request · Response body를 필드 단위로 채워 명세를 다시 쓰고 Swagger로 문서화.',
+      result: '클라이언트 재요청이 줄어듦',
+      learned: '처음부터 완벽한 설계는 없지만, Request · Response까지 먼저 합의하면 수정이 줄어듦.',
     },
     {
       title: '회원탈퇴 Side Effect — 4일의 추적',
-      problem: '처음 soft delete였던 탈퇴를 개인정보 보호를 위해 완전 삭제로 바꾸자, 팀 리더 · 게시글 · 댓글이 지워진 회원을 참조해 FK 오류가 4일간 이어짐(출시 전).',
-      solution: '계정은 완전 삭제, 게시글 · 댓글은 작성자를 비워 "탈퇴한 사용자"로 보존, 리더가 탈퇴한 팀은 리더 null 처리.',
-      result: '출시 후 150명 이상이 쓰는 동안 탈퇴 오류 없음',
+      problem: '처음 soft delete였던 탈퇴를 완전 삭제로 바꾸자 FK 오류가 4일간 이어짐(출시 전).',
+      cause: '팀 리더 · 게시글 · 댓글 · 팀 소속이 지워진 회원을 계속 참조함.',
+      options: '관련 법과 다른 서비스의 사례를 찾아 보고, 사용자가 자기 기록이 남기를 원하지 않을 것이라 판단해 완전 삭제로 전환함.',
+      decision: '계정은 완전 삭제하고, 게시글 · 댓글은 soft delete로 남기되 작성자를 비워 "탈퇴한 회원"으로 표시. 리더가 탈퇴한 팀은 리더를 null로 처리.',
+      result: '출시 후 운영하는 동안 탈퇴로 생긴 오류 없음',
+      learned: '데이터 무결성은 기능이 아니라 설계의 문제. 탈퇴 하나가 여러 도메인으로 번짐.',
+      evidence: [{ label: '탈퇴 처리 코드', url: `${SSABREE_SRC}/member/service/MemberService.java#L273-L361` }],
     },
     {
       title: 'Jackson 3 + Redis 직렬화 연쇄 장애',
-      problem: 'Spring Boot 4.0이 Jackson 3을 강제하면서 패키지 변경으로 Redis 직렬화 설정이 전부 깨짐.',
-      solution: '팀원과 함께 GenericJacksonJsonRedisSerializer로 교체해 @class 필드로 타입 정보를 보존, 역직렬화 실패 해결. 본인은 에러 로그로 원인 추적.',
+      problem: 'Redis 직렬화 설정이 전부 깨짐.',
+      cause: 'Spring Boot 4.0이 Jackson 3을 강제하면서 패키지가 바뀜. 너무 최신 버전이라 AI 도구의 도움도 제한적이었음.',
+      solution: '팀원과 함께 GenericJacksonJsonRedisSerializer로 교체해 @class 필드로 타입 정보를 보존, 역직렬화 실패 해결. 본인은 에러 로그로 원인 추적, 웹에서 자료를 찾은 것은 팀원.',
       result: 'Redis 캐시 정상화',
+      learned: '검증되지 않은 최신 버전은 일정에 위험이 됨.',
+      evidence: [{ label: '직렬화 설정', url: `${SSABREE_SRC}/global/config/CacheConfig.java#L41` }],
     },
   ] as Trouble[],
 }
@@ -162,13 +194,13 @@ export const project2 = {
     { value: 'TOP 3', label: '전국 전시발표회 · 117팀' },
     { value: '1위', label: '본선 자율 프로젝트 · 11팀' },
     { value: '132', label: '본인 커밋' },
-    { value: '17GB', label: '단일 setup.exe' },
+    { value: '2~3GB', label: '설치 파일 · 첫 실행 포함 합계 약 17GB' },
   ],
   links: [{ label: 'GITHUB', url: 'https://github.com/doyoungkim-code/Bunmin' }],
   lead: {
     before: '팀장으로서 요구사항 명세와 일정을 관리하며 6인 팀을 이끌고, ',
-    strong: '17GB AI 모델을 품은 데스크톱 앱을 "비개발자가 설치할 수 있는 물건"으로 만드는 일',
-    after: '을 맡았습니다. 사용자가 Python 실행 환경과 AI 모델 여러 개를 따로 설치해야 하던 구조를 설치 파일 하나로 묶었습니다.',
+    strong: '합계 약 17GB의 AI 모델이 필요한 데스크톱 앱을 "비개발자가 설치할 수 있는 물건"으로 만드는 일',
+    after: '을 맡았습니다. Python 실행 환경과 AI 모델 여러 개를 따로 설치해야 하던 구조를 설치 파일(2~3GB)과 첫 실행 모델 설치로 묶었습니다.',
   },
   shots: [
     { src: 'images/translate-1.png', alt: '번역의 민족 화면 1' },
@@ -180,24 +212,37 @@ export const project2 = {
     { no: '03', title: '팀장 리딩', desc: '기업 요구사항 명세 · 일정 관리. AI · Frontend · Backend가 만나는 통합 지점(배포 · 역할 분담)을 조율하고 최종 책임.' },
     { no: '04', title: 'FastAPI 백엔드', desc: 'Python FastAPI 기반 서버 API 일부 구현.' },
   ] as RowItem[],
+  why: [
+    { no: '—', title: 'per-user 설치', desc: '실제 강의실 PC에 관리자 권한이 없어, 권한 없이 설치되는 사용자 단위 설치를 택함.' },
+    { no: '—', title: '첫 실행 다운로드', desc: '설치 파일을 주고받기 좋게 2~3GB로 두고, 13~14GB 큰 모델은 첫 실행 때 내려받도록 나눔.' },
+  ] as RowItem[],
   troubles: [
     {
       title: '고사양 서버 없이 "2초 이내 번역"을 지켜야 했던 3주',
       problem: '명세서가 전제한 고사양 서버 지원이 무산됨. 기업이 요구한 목표(2초 이내 실시간 번역)는 그대로.',
-      solution: '팀과 3주간 검증한 끝에 노트북 한 대에서 모든 AI를 처리하는 온디바이스 앱으로 방향 전환. 요구사항 명세를 다시 쓰고 일정을 재편.',
-      result: '2초 목표 유지한 채 완성(시연에서 발화 뒤 2초 안에 자막 · 음성 확인) → 본선 1위 (11팀) · 전국 3위 (117팀)',
+      options: '클라우드 GPU 서버 대여 / 기능 · 목표 축소 / 노트북 한 대에서 모든 AI를 처리하는 온디바이스. 팀 의견이 크게 갈림.',
+      decision: '말로 결론 내지 않고 노트북에서 모델을 직접 실행한 결과로 정하자고 제안. GPU 서버는 비용과 강의실의 서버 · 네트워크 의존 때문에 제외했고, 축소안은 온디바이스가 가능함을 확인하면서 필요가 없어짐.',
+      solution: '3주간의 검증 끝에 온디바이스 앱으로 방향 전환. 요구사항 명세를 다시 쓰고 일정을 재편.',
+      result:'2초 목표 유지한 채 완성(시연에서 발화 뒤 2초 안에 자막 · 음성 확인) → 본선 1위 (11팀) · 전국 3위 (117팀)',
     },
     {
       title: '개발 환경에선 되던 AI 기능이 설치본에서 멈춤',
       problem: '개발 PC에서 정상 동작하던 AI 기능이 패키징된 설치본에서만 동작하지 않음.',
+      cause: '프로세스 실행 · 통신 쪽 문제.',
       solution: '개발 환경과 설치 대상 PC의 차이를 하나씩 대조하며 수정. "내 PC에서 되는 것이 다른 PC에서도 되는지" 확인하는 검증을 배포 절차에 포함.',
       result: '설치본에서 AI 기능 정상 동작 · 타 PC 검증이 배포 절차에 편입',
+      learned: '다른 PC에서도 되는지 확인하는 것까지가 제품을 만드는 일. 배포까지가 제품.',
     },
     {
       title: '관리자 권한 없는 강의실 PC에서 설치 실패',
-      problem: '실제 강의실 PC는 관리자 권한이 없어 설치조차 되지 않음.',
-      solution: 'per-user 설치(관리자 권한 불필요)로 전환하고 설치 전 디스크 용량 사전 체크를 추가. 17GB 모델을 포함한 단일 setup.exe로 완성 — "배포까지가 제품".',
-      result: '권한 없는 강의실 PC에서 설치 성공 · 17GB 단일 setup.exe 배포',
+      problem: '실제 강의실 PC에서 설치조차 되지 않음.',
+      cause: '강의실 PC에는 관리자 권한이 없는데 설치 과정이 관리자 권한을 요구함.',
+      decision: 'per-user 설치(관리자 권한 불필요)로 전환하고 설치 전 디스크 용량 체크를 추가. 설치 파일은 주고받기 좋게 2~3GB로 두고 13~14GB 모델은 첫 실행 때 받는 구조(합계 약 17GB).',
+      result: '권한 없는 강의실 PC에서 설치 성공',
+      evidence: [
+        { label: 'per-user 전환 커밋', url: `${BUNMIN_COMMIT}/91c0492b5e42e65d212cae05c70d3289ab346294` },
+        { label: '디스크 체크 커밋', url: `${BUNMIN_COMMIT}/63981e1c17989b96d863ad974c7dd794176cb796` },
+      ],
     },
   ] as Trouble[],
   award: {

@@ -1,4 +1,16 @@
-import type { RowItem, Trouble } from '../data/projects'
+import type { Evidence, RowItem, Trouble } from '../data/projects'
+
+/** 코드 · 커밋 근거 링크 */
+export function EvidenceLinks({ items }: { items?: Evidence[] }) {
+  if (!items?.length) return null
+  return (
+    <span className="dt-evidence">
+      {items.map((e) => (
+        <a key={e.url} href={e.url} target="_blank" rel="noopener noreferrer">{e.label} &#8599;</a>
+      ))}
+    </span>
+  )
+}
 
 /** 번호 · 제목 · 설명의 헤어라인 행 목록 */
 export function DtRows({ items }: { items: RowItem[] }) {
@@ -8,7 +20,10 @@ export function DtRows({ items }: { items: RowItem[] }) {
         <div className="dt-row" key={r.title}>
           <span className="dt-row__no">{r.no}</span>
           <span className="dt-row__h">{r.title}</span>
-          <p>{r.desc}</p>
+          <p>
+            {r.desc}
+            <EvidenceLinks items={r.evidence} />
+          </p>
         </div>
       ))}
     </div>

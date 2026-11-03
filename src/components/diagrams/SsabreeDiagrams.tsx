@@ -38,7 +38,7 @@ export function SsabreeArch() {
           { id: 'redis', detail: '본인 — HOT 게시판 look-aside 캐시(TTL 3분), 인기 검색어 Sorted Set. Jackson 3 전환 때 직렬화 장애를 팀원과 함께 해결(GenericJacksonJsonRedisSerializer, 본인은 에러 로그로 원인 추적)', x: 240, y: 60, ...S, title: 'Redis', sub: 'HOT 캐시 · Sorted Set', icon: 'redis', mine: true, label: 'right' },
           /* 외부 연동 (본인) — 바닥판 오른쪽 위 대각선 */
           { id: 'mattermost', detail: '본인 — 가입 시 Mattermost 메신저로 인증 코드를 보내 입력받아 SSAFY 교육생만 가입 (폐쇄형 커뮤니티의 자격 보증)', x: 20, y: -150, ...C, title: 'Mattermost', sub: 'SSAFY 본인 인증', icon: SiMattermost, iconColor: '#4A8CFF', mine: true, label: 'above' },
-          { id: 'fcm', detail: '본인 — Firebase Admin SDK. 댓글 · 수락 등 이벤트별 푸시를 @Async로 분리해 API 응답 지연 제거', x: 120, y: -150, ...C, title: 'Firebase FCM', sub: '푸시 알림', icon: SiFirebase, iconColor: '#FFCA28', mine: true, label: 'above' },
+          { id: 'fcm', detail: '본인 — Firebase Admin SDK. 댓글 · 수락 등 이벤트별 푸시를 @Async로 분리해 API 응답이 푸시 전송을 기다리지 않게 함', x: 120, y: -150, ...C, title: 'Firebase FCM', sub: '푸시 알림', icon: SiFirebase, iconColor: '#FFCA28', mine: true, label: 'above' },
           { id: 'solvedac', detail: '본인 — 포트폴리오 CRUD · solved.ac 연동', x: 220, y: -150, ...C, title: 'solved.ac', sub: '포트폴리오 연동', icon: FaTrophy, iconColor: '#FFB020', mine: true, label: 'above' },
         ]}
         captionAt={[-360, 372]}

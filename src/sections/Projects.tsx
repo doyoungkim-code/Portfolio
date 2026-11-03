@@ -5,7 +5,7 @@ import { DisplayTitle } from '../components/DisplayTitle'
 import { Reveal } from '../components/Reveal'
 import { Vitals } from '../components/Vitals'
 import { DetailTabs } from '../components/DetailTabs'
-import { DtRows } from '../components/rows'
+import { DtRows, EvidenceLinks } from '../components/rows'
 import { TechStrip } from '../components/TechIcon'
 import { DemoStage } from '../components/DemoStage'
 import { SsabreeArch, SsabreeFlow, SsabreeSeq } from '../components/diagrams/SsabreeDiagrams'
@@ -69,16 +69,28 @@ function DiagramTab({ children, note }: { children: ReactNode; note: string }) {
 function Psr({ items }: { items: Trouble[] }) {
   return (
     <div className="psr">
-      {items.map((t) => (
-        <div className="psr__item" key={t.title}>
-          <h4 className="psr__title">{t.title}</h4>
-          <div className="psr__grid">
-            <div className="psr__cell psr__cell--p"><b>문제</b><p>{t.problem}</p></div>
-            <div className="psr__cell psr__cell--s"><b>해결</b><p>{t.solution}</p></div>
-            <div className="psr__cell psr__cell--r"><b>결과</b><p>{t.result}</p></div>
+      {items.map((t) => {
+        const cells = [
+          { kind: 'p', label: '문제', text: t.problem },
+          { kind: 'c', label: '원인', text: t.cause },
+          { kind: 'o', label: '고려한 것', text: t.options },
+          { kind: 'd', label: '판단', text: t.decision },
+          { kind: 's', label: '해결', text: t.solution },
+          { kind: 'r', label: '결과', text: t.result },
+          { kind: 'l', label: '배운 점', text: t.learned },
+        ].filter((c) => c.text)
+        return (
+          <div className="psr__item" key={t.title}>
+            <h4 className="psr__title">{t.title}</h4>
+            <div className="psr__grid">
+              {cells.map((c) => (
+                <div className={`psr__cell psr__cell--${c.kind}`} key={c.kind}><b>{c.label}</b><p>{c.text}</p></div>
+              ))}
+            </div>
+            <EvidenceLinks items={t.evidence} />
           </div>
-        </div>
-      ))}
+        )
+      })}
     </div>
   )
 }
@@ -154,7 +166,17 @@ function ProjectDeep({ p, num, variant, next, diagrams }: DeepProps) {
             tabs={[
               /* 아키텍처(전체 그림) → 역할·구현(내가 한 일) 순 */
               { id: 'arch', label: '아키텍처', content: <DiagramTab note={diagrams.notes[0]}>{diagrams.arch}</DiagramTab> },
-              { id: 'roles', label: '역할 · 구현', content: <DtRows items={p.roles} /> },
+              {
+                id: 'roles',
+                label: '역할 · 구현',
+                content: (
+                  <>
+                    <DtRows items={p.roles} />
+                    <h4 className="dt-subhead">왜 이렇게 했나</h4>
+                    <DtRows items={p.why} />
+                  </>
+                ),
+              },
               { id: 'flow', label: '데이터 플로우', content: <DiagramTab note={diagrams.notes[1]}>{diagrams.flow}</DiagramTab> },
               { id: 'seq', label: '시퀀스', content: <DiagramTab note={diagrams.notes[2]}>{diagrams.seq}</DiagramTab> },
               { id: 'psr', label: '문제 → 해결 → 결과', content: <Psr items={p.troubles} /> },
