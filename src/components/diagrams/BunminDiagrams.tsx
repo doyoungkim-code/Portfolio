@@ -31,7 +31,7 @@ export function BunminArch() {
           { id: 'inno', detail: '본인 — 작은 모델까지 담은 2~3GB setup.exe입니다. 관리자 권한 없는 per-user 설치와 설치 전 디스크 용량 체크를 넣었습니다.', x: -200, y: 240, ...S, title: 'Inno Setup', sub: '2~3GB setup.exe · 디스크 체크', icon: FaBoxOpen, iconColor: '#F2C94C', mine: true, label: 'above' },
           /* 강의자 PC 위 */
           { id: 'electron', detail: '팀원 담당 — 강의자 화면 UI입니다. 로컬 FastAPI와 localhost로 통신합니다.', x: 40, y: 40, ...S, title: 'Electron 앱', sub: '강의자 화면 UI (팀원)', icon: 'electron', muted: true, label: 'above' },
-          { id: 'download', detail: '본인 — 13~14GB 큰 AI 모델을 첫 실행 때 내려받는 과정을 비개발자도 통과할 수 있는 사용자 플로우로 설계하고 구현했습니다(설치 후 합계 약 17GB).', x: 40, y: 170, ...S, title: '모델 다운로드 · 설치', sub: '첫 실행 사용자 플로우', icon: FaDownload, iconColor: '#F2F4FA', mine: true, label: 'above' },
+          { id: 'download', detail: '본인 — 13~14GB 큰 AI 모델을 첫 실행 때 내려받는 과정을 비개발자도 끝까지 따라갈 수 있는 설치 과정으로 설계하고 구현했습니다(설치 후 합계 약 17GB).', x: 40, y: 170, ...S, title: '모델 다운로드 · 설치', sub: '첫 실행 설치 과정', icon: FaDownload, iconColor: '#F2F4FA', mine: true, label: 'above' },
           { id: 'fastapi', detail: '본인(일부) — 로컬에서 도는 FastAPI 서버 API 일부를 구현했습니다.', x: 170, y: 170, w: 90, d: 64, h: 36, title: 'FastAPI (로컬)', sub: 'PyInstaller exe · localhost', icon: 'fastapi', mine: true, label: 'below' },
           { id: 'qwen', detail: '팀원 담당 — Surya OCR → Qwen3-VL 번역으로 레이아웃을 보존한 번역 슬라이드를 만듭니다.', x: 40, y: 300, ...S, title: 'Qwen3-VL', sub: 'Surya OCR → VLM 번역 (팀원)', icon: FaImage, iconColor: '#C9CFE0', muted: true, label: 'left' },
           { id: 'whisper', detail: '팀원 담당 — VAD로 발화 구간을 끊어 Whisper로 한국어 음성을 인식합니다.', x: 300, y: 40, ...S, title: 'Whisper', sub: '한국어 ASR', icon: FaMicrophone, iconColor: '#C9CFE0', muted: true, label: 'right' },
@@ -69,7 +69,7 @@ export function BunminFlow() {
           { pts: [[328, 450], [328, 540]], from: 'first', to: 'ready', label: '모델 다운로드 · 설치', labelDx: 64, labelDy: 2, acc: true, flow: true },
         ]}
         boxes={[
-          { id: 'mic', detail: '강사 발화 — 마이크 입력을 VAD로 발화 단위로 끊어 처리합니다.', step: 1, ...row(20, 0), title: '강사 발화', sub: '마이크 입력', icon: FaMicrophone, iconColor: '#C9CFE0', muted: true, label: 'left' },
+          { id: 'mic', detail: '강의자 발화 — 마이크 입력을 VAD로 발화 단위로 끊어 처리합니다.', step: 1, ...row(20, 0), title: '강의자 발화', sub: '마이크 입력', icon: FaMicrophone, iconColor: '#C9CFE0', muted: true, label: 'left' },
           { id: 'asr', detail: '팀원 — Whisper로 한국어 음성을 인식합니다(partial → final).', step: 2, ...row(20, 1), title: 'Whisper', sub: '한국어 ASR', icon: FaLanguage, iconColor: '#C9CFE0', muted: true, label: 'left' },
           { id: 'nmt', detail: '팀원 — NLLB-200으로 한국어를 영어로 번역합니다.', step: 3, ...row(20, 2), title: 'NLLB-200', sub: '한 → 영 번역', icon: FaLanguage, iconColor: '#C9CFE0', muted: true, label: 'left' },
           { id: 'tts', detail: '팀원 — 영어 음성을 합성합니다.', step: 4, ...row(20, 3), title: 'TTS', sub: '영어 음성 합성', icon: FaVolumeUp, iconColor: '#C9CFE0', muted: true, label: 'left' },
@@ -77,14 +77,14 @@ export function BunminFlow() {
           { id: 'setup', detail: '본인 — 작은 AI 모델까지 담은 2~3GB setup.exe입니다(Inno Setup).', step: 1, ...row(300, 0), title: 'setup.exe', sub: '작은 모델 포함 2~3GB', icon: FaBoxOpen, iconColor: '#F2C94C', mine: true, label: 'left' },
           { id: 'peruser', detail: '본인 — 관리자 권한 없는 강의실 PC에서도 설치되도록 per-user 설치로 바꿨습니다.', step: 2, ...row(300, 1), title: 'per-user 설치', sub: '강의실 PC', icon: FaDesktop, iconColor: '#F2F4FA', mine: true, label: 'left' },
           { id: 'disk', detail: '본인 — 설치 전에 디스크 용량을 미리 확인합니다.', step: 3, ...row(300, 2), title: '디스크 체크', sub: '설치 전 사전 체크', icon: FaHdd, iconColor: '#F2F4FA', mine: true, label: 'left' },
-          { id: 'first', detail: '본인 — 첫 실행 때 13~14GB AI 모델을 내려받아 설치하는 사용자 플로우입니다(설치 후 합계 약 17GB).', step: 4, ...row(300, 3), title: '첫 실행', sub: '13~14GB 모델 다운로드', icon: FaDownload, iconColor: '#F2F4FA', mine: true, label: 'left' },
+          { id: 'first', detail: '본인 — 첫 실행 때 13~14GB AI 모델을 내려받아 설치하는 과정입니다(설치 후 합계 약 17GB).', step: 4, ...row(300, 3), title: '첫 실행', sub: '13~14GB 모델 다운로드', icon: FaDownload, iconColor: '#F2F4FA', mine: true, label: 'left' },
           { id: 'ready', detail: '설치와 첫 실행을 통과하면 강의를 시작할 수 있습니다.', step: 5, ...row(300, 4), title: '강의 시작 가능', sub: '설치 완료', icon: FaCheck, iconColor: '#46BE8C', mine: true, label: 'left' },
         ]}
         captionAt={[-620, 484]}
       />
       {/* 행 태그 — 각 줄의 앞쪽(왼쪽 아래) 끝 */}
-      <text className="iso-plate__label" x={640 + (48 - 600) * 0.866} y={30 + (48 + 600) * 0.5 + 4} textAnchor="middle">실시간 번역 · 목표 2초 이내 (팀)</text>
-      <text className="iso-plate__label" x={640 + (328 - 600) * 0.866} y={30 + (328 + 600) * 0.5 + 4} textAnchor="middle">설치 → 첫 실행 (본인)</text>
+      <text className="iso-plate__label" x={640 + (48 - 600) * 0.866} y={30 + (48 + 600) * 0.5 + 24} textAnchor="middle">실시간 번역 · 목표 2초 이내 (팀)</text>
+      <text className="iso-plate__label" x={640 + (328 - 600) * 0.866} y={30 + (328 + 600) * 0.5 + 24} textAnchor="middle">설치 → 첫 실행 (본인)</text>
     </Diagram>
   )
 }
@@ -95,7 +95,7 @@ export function BunminSeq() {
     <Seq
       w={760}
       actors={[
-        { name: '강사', muted: true, icon: FaUser, iconColor: '#C9CFE0' },
+        { name: '강의자', muted: true, icon: FaUser, iconColor: '#C9CFE0' },
         { name: 'setup.exe (Inno)', mine: true, icon: FaBoxOpen, iconColor: '#F2C94C' },
         { name: 'Electron 앱', muted: true, icon: 'electron' },
         { name: '백엔드 exe (FastAPI)', mine: true, icon: 'python' },
@@ -107,7 +107,7 @@ export function BunminSeq() {
         { from: 1, to: 0, label: 'per-user 설치 완료 (관리자 권한 불필요)', acc: true },
         { from: 0, to: 2, label: '앱 시작' },
         { from: 2, to: 3, label: '백엔드 exe 실행', acc: true },
-        { from: 3, to: 4, label: '모델 다운로드 · 설치 플로우 (본인)', dashed: true, acc: true },
+        { from: 3, to: 4, label: '모델 다운로드 · 설치 과정 (본인)', dashed: true, acc: true },
         { from: 4, to: 3, label: '모델 설치 완료', dashed: true },
         { from: 3, to: 2, label: 'localhost 응답', acc: true },
         { from: 2, to: 0, label: '강의 시작 가능' },

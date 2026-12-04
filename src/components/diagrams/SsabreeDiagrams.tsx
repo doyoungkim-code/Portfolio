@@ -84,8 +84,8 @@ export function SsabreeFlow() {
         captionAt={[-500, 434]}
       />
       {/* 행 태그 — 각 줄의 앞쪽(왼쪽 아래) 끝 */}
-      <text className="iso-plate__label" x={520 + (48 - 470) * 0.866} y={30 + (48 + 470) * 0.5 + 4} textAnchor="middle">① 인증 코드 발송 · TTL 3분</text>
-      <text className="iso-plate__label" x={520 + (328 - 470) * 0.866} y={30 + (328 + 470) * 0.5 + 4} textAnchor="middle">② 코드 확인 → 가입 · TTL 30분</text>
+      <text className="iso-plate__label" x={520 + (48 - 470) * 0.866} y={30 + (48 + 470) * 0.5 + 24} textAnchor="middle">① 인증 코드 발송 · TTL 3분</text>
+      <text className="iso-plate__label" x={520 + (328 - 470) * 0.866} y={30 + (328 + 470) * 0.5 + 24} textAnchor="middle">② 코드 확인 → 가입 · TTL 30분</text>
     </Diagram>
   )
 }

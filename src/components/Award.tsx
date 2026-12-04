@@ -86,6 +86,12 @@ export function CountUp({ value }: { value: string }) {
     const c = animate(0, target, { duration: 1.3, ease: [0.16, 1, 0.3, 1], onUpdate: (v) => setN(Math.round(v)) })
     return () => c.stop()
   }, [inView]) // eslint-disable-line react-hooks/exhaustive-deps
+  /* PDF로 저장 · 인쇄할 때는 애니메이션 없이 최종 값 */
+  useEffect(() => {
+    const done = () => setN(target)
+    window.addEventListener('beforeprint', done)
+    return () => window.removeEventListener('beforeprint', done)
+  }, [target])
   if (!m) return <b>{value}</b>
   return <b ref={ref}>{n}{m[2]}</b>
 }

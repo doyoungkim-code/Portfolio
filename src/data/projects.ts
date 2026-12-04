@@ -265,7 +265,7 @@ export const project2 = {
   tech: [
     { no: '01', title: 'Electron', desc: '혼자 스케줄러 앱을 만들며 익힌 Electron을 팀 프로젝트에 적용했습니다. 팀이 만든 웹 화면을 데스크톱 앱으로 감싸고, Python 백엔드 실행 파일을 앱 안에 함께 넣어(extraResources) **하나의 프로그램으로 실행**되게 했습니다.' },
     { no: '02', title: 'PyInstaller', desc: '강의실 PC에 **Python을 따로 설치하지 않아도 되도록** FastAPI 백엔드와 의존성을 실행 파일 하나로 묶었습니다.' },
-    { no: '03', title: 'Inno Setup', desc: '4GB가 넘는 설치 데이터를 electron-builder 기본 설치본(NSIS)으로 빌드하면 **mmap 오류로 압축에 실패**해 Inno Setup으로 바꿨습니다. 관리자 권한 없는 per-user 설치(PrivilegesRequired=lowest)와 설치 전 디스크 여유 공간 검사를 설치 스크립트로 구현했습니다.' },
+    { no: '03', title: 'Inno Setup', desc: '4GB가 넘는 설치 데이터를 electron-builder 기본 설치본(NSIS)으로 빌드하면 **mmap 오류로 압축에 실패**해 Inno Setup으로 바꿨습니다. 사용자 단위 설치와 설치 전 디스크 여유 공간 검사도 이 설치 스크립트에 넣었습니다.', evidence: [{ label: '디스크 검사', url: `${BUNMIN_COMMIT}/63981e1c17989b96d863ad974c7dd794176cb796` }] },
   ] as RowItem[],
   why: [
     { no: '—', title: 'per-user 설치', desc: '강의실 PC에 **관리자 권한이 없어서**, 권한 없이 설치되는 사용자 단위 설치를 택했습니다.' },
@@ -294,14 +294,12 @@ export const project2 = {
     },
     {
       title: '관리자 권한 없는 강의실 PC에서 설치 실패',
-      problem: '실제 강의실 PC에서 설치조차 되지 않았습니다.',
-      cause: '강의실 PC에는 관리자 권한이 없는데, 설치 과정이 관리자 권한을 요구했습니다.',
-      decision: '**per-user 설치(관리자 권한 불필요)**로 바꾸고 설치 전 디스크 용량 체크를 추가했습니다.',
-      result: '권한 없는 강의실 PC에서도 설치에 성공했습니다.',
-      evidence: [
-        { label: 'per-user 전환 커밋', url: `${BUNMIN_COMMIT}/91c0492b5e42e65d212cae05c70d3289ab346294` },
-        { label: '디스크 체크 커밋', url: `${BUNMIN_COMMIT}/63981e1c17989b96d863ad974c7dd794176cb796` },
-      ],
+      problem: '관리자 권한이 없는 실제 강의실 PC에서 설치조차 되지 않았습니다.',
+      cause: '설치 마법사가 PrivilegesRequired=admin으로, 앱 실행 파일도 requireAdministrator로 빌드돼 있어 설치와 실행 모두 관리자 권한을 요구했습니다.',
+      decision: '설치 마법사를 **PrivilegesRequired=lowest**로, 실행 파일을 asInvoker로 바꿔 사용자 폴더에 설치되게 했습니다. 바탕화면 바로가기도 공용 위치에서 사용자 위치로 옮겼습니다.',
+      solution: '권한 없이 실행하자 모델 캐시의 symlink를 읽지 못하는 오류(WinError 448)가 새로 생겨, symlink 대신 파일 복사로 모델을 받게 했습니다(회고에서 이어집니다).',
+      result: '권한 없는 강의실 PC에서도 설치와 실행에 성공했습니다.',
+      evidence: [{ label: 'per-user 전환 커밋', url: `${BUNMIN_COMMIT}/91c0492b5e42e65d212cae05c70d3289ab346294` }],
     },
   ] as Trouble[],
   /* 회고 — 트러블슈팅에서 안 한 이야기: per-user 설치의 대가(symlink → copy, 언인스톨 잔여 캐시). 근거: 커밋 e960089 · 32a0348, 설치 문서 */

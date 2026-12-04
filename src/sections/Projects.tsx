@@ -236,13 +236,16 @@ function TroubleBody({ t }: { t: Trouble }) {
       </ol>
       <div className="psf__result">
         <span className="psf__tag"><i aria-hidden><FaCircleCheck /></i>결과</span>
-        <p>{rich(t.result)}</p>
+        <div className="psf__lbody">
+          <p>{rich(t.result)}</p>
+          {!t.learned && <EvidenceLinks items={t.evidence} />}
+        </div>
       </div>
-      {(t.learned || t.evidence?.length) && (
+      {t.learned && (
         <div className="psf__learned">
-          <span className="psf__tag"><i aria-hidden>{t.learned ? <FaLightbulb /> : <FaArrowUpRightFromSquare />}</i>{t.learned ? '배운 점' : '근거'}</span>
+          <span className="psf__tag"><i aria-hidden><FaLightbulb /></i>배운 점</span>
           <div className="psf__lbody">
-            {t.learned && <p>{rich(t.learned)}</p>}
+            <p>{rich(t.learned)}</p>
             <EvidenceLinks items={t.evidence} />
           </div>
         </div>

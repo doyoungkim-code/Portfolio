@@ -865,6 +865,7 @@ html.fixed-canvas .pf-3d{left:0;right:0}
 .psf__lbody{display:flex;align-items:center;justify-content:space-between;gap:28px}
 .psf__lbody p{font-size:18px;font-weight:500;line-height:1.6;color:var(--d-ink);word-break:keep-all}
 .psf__lbody .dt-evidence{flex-shrink:0;margin:0}
+.psf__result .psf__lbody p{font-size:20px;font-weight:600;color:var(--d-ink)}
 
 /* 회고 — 교훈 한 문장을 크게, 배운 점 3칸 */
 .ps-retro{display:flex;flex-direction:column;gap:22px}
