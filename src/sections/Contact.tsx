@@ -67,7 +67,7 @@ export function Contact() {
       </Reveal>
       <p className="pf-links__live" role="status" aria-live="polite">{copied ? `${profile.email} 이(가) 복사되었습니다` : ''}</p>
       <Reveal className="pf-covermeta" delay={0.26}>
-        <p>&copy; 2026 {profile.nameEn} &mdash; 감사합니다. {profile.tagline} {profile.nameKr}입니다.</p>
+        <p>&copy; 2026 {profile.nameEn} &mdash; 읽어 주셔서 감사합니다.</p>
       </Reveal>
     </Cover>
   )

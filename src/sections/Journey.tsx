@@ -86,7 +86,7 @@ export function Journey() {
         <div className="pf-jn__head">
           <DisplayTitle text="JOURNEY" />
           <Reveal className="pf-cover__sub" delay={0.1}>
-            <p>CS 전공 → C/C++ 시스템 프로그래밍 → Java · Spring 실서비스.<br className="pf-br" />세 과정을 차례로 거치며 기초부터 출시까지 쌓았습니다.</p>
+            <p>정보통신공학을 전공하며 CS 기초를 익혔고, 42경산에서 C/C++ 시스템 프로그래밍을 경험했습니다.<br className="pf-br" />이후 SSAFY에서 Java와 Spring으로 실제 서비스를 개발하고 출시했습니다.</p>
           </Reveal>
         </div>
 

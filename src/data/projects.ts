@@ -129,7 +129,7 @@ export const project1 = {
   roles: [
     { no: '01', title: '인증/인가', desc: '**JWT Access(30분) + Refresh(1년)** 이중 토큰과 Spring Security 필터 체인을 구성했습니다. 교육생 명단과 대조한 뒤 Mattermost DM으로 6자리 코드를 보내 **Redis에 3분 TTL**로 저장하고, 확인되면 30분짜리 인증 완료 표시가 있을 때만 가입할 수 있게 했습니다.', evidence: [{ label: '인증 코드', url: `${SSABREE_SRC}/auth/service/MattermostAuthService.java#L83` }, { label: '가입 전 확인', url: `${SSABREE_SRC}/member/service/MemberService.java#L130` }] },
     { no: '02', title: '게시판 · 검색', desc: 'CRUD · 좋아요 · 스크랩 · 투표, **커서 기반 페이지네이션**, 인기 검색어(검색 기록 집계)를 구현했습니다.' },
-    { no: '03', title: '실시간 채팅', desc: '**WebSocket STOMP** 채팅 서버를 만들고, 연결 시 **핸들러 레벨에서 JWT를 검증**했습니다.', evidence: [{ label: 'JWT 검증', url: `${SSABREE_SRC}/chat/handler/StompHandler.java#L43-L61` }] },
+    { no: '03', title: '실시간 채팅', desc: '**WebSocket STOMP** 채팅 서버를 만들고, STOMP CONNECT 때 **ChannelInterceptor(StompHandler)에서 JWT를 검증**했습니다.', evidence: [{ label: 'JWT 검증', url: `${SSABREE_SRC}/chat/handler/StompHandler.java#L43-L61` }] },
     { no: '04', title: '팀/스터디 매칭', desc: '**생성 → 모집 → 운영 → 종료** 생명주기 API와 지원/수락/거절, Task 관리를 구현했습니다.' },
     { no: '05', title: 'FCM 푸시', desc: 'Firebase Admin SDK를 연동해 이벤트별 푸시를 **@Async로 비동기 전송**했습니다.', evidence: [{ label: '푸시 전송', url: `${SSABREE_SRC}/notification/service/FCMService.java#L19` }] },
     { no: '06', title: 'DB 설계 (공동)', desc: '**ERD를 1~3차까지 반복**해 15개 이상의 엔티티를 설계했습니다. 댓글 Soft Delete(트리 보존), 포트폴리오 CRUD와 solved.ac 연동도 맡았습니다.' },
@@ -141,7 +141,7 @@ export const project1 = {
   ] as RowItem[],
   /* 기술 선정 — PostgreSQL은 팀 결정 당시의 판단, Redis · STOMP는 저장소 코드(@67bdd1e)로 확인한 본인 구현 기준 */
   tech: [
-    { no: '01', title: 'PostgreSQL', desc: '팀과 함께 결정했습니다. **조인 · 서브쿼리가 많은 복잡한 쿼리**에서도 성능이 안정적이고, **날짜 · 시간 함수가 풍부**해 게시글 · 채팅 메시지처럼 시간순으로 쌓이는 데이터를 조회하기 좋다고 판단했습니다.' },
+    { no: '01', title: 'PostgreSQL', desc: '팀이 함께 정했습니다. 게시글 · 댓글 · 팀 · 채팅처럼 **서로 참조하는 데이터가 많아 조인이 많은 쿼리**를 다루기 좋다고 봤고, 시간순으로 쌓이는 데이터를 **날짜 · 시간 함수로 조회하기 편한 점**도 고려했습니다.' },
     { no: '02', title: 'Redis', desc: '회원가입 인증 코드(3분) · 인증 완료 표시(30분)처럼 **잠깐만 유효한 값을 TTL로 저장**해 만료 처리를 Redis에 맡겼습니다. 덕분에 DB에 만료 시각 컬럼이나 정리 작업을 따로 둘 필요가 없었습니다.', evidence: [{ label: 'TTL 저장', url: `${SSABREE_SRC}/auth/service/MattermostAuthService.java#L107-L117` }] },
     { no: '03', title: 'WebSocket STOMP', desc: '**Polling 대신 구독**으로 새 메시지를 즉시 받습니다. 전송은 REST로 받아 방 참여 검증 · 저장을 한 곳에서 처리한 뒤, **멤버마다 /topic/user/{id}/chat/{roomId}로 따로 보내** "내 메시지" 여부를 서버가 계산하게 했습니다. 연결 시 JWT는 ChannelInterceptor에서 검증하고, WebSocket이 막힌 환경을 위해 SockJS 폴백을 두었습니다.', evidence: [{ label: '설정', url: `${SSABREE_SRC}/global/config/WebSocketConfig.java#L32` }, { label: '멤버별 전송', url: `${SSABREE_SRC}/chat/service/ChatService.java#L184-L204` }] },
   ] as RowItem[],
@@ -152,35 +152,34 @@ export const project1 = {
       cause: '처음 명세에 메서드와 엔드포인트만 적고 Request · Response body를 빠뜨렸습니다. DB를 API 설계보다 먼저 만들어 순서도 어긋났습니다.',
       solution: '**Request · Response body를 필드 단위로** 채워 명세를 다시 쓰고 **Swagger로 문서화**했습니다.',
       result: '클라이언트의 재요청이 줄었습니다.',
-      learned: '처음부터 완벽한 설계는 없지만, Request · Response까지 먼저 합의하면 수정이 줄어듭니다.',
+      learned: '처음에는 엔드포인트만 정해도 충분하다고 생각했지만, 세 클라이언트와 맞춰 보니 Request · Response 필드까지 먼저 합의해야 했습니다.',
     },
     {
       title: '회원탈퇴 Side Effect — 4일의 추적',
       problem: '처음 soft delete였던 탈퇴를 완전 삭제로 바꾸자 FK 오류가 4일간 이어졌습니다(출시 전).',
       cause: '팀 리더 · 게시글 · 댓글 · 팀 소속이 지워진 회원을 계속 참조하고 있었습니다.',
-      options: '관련 법과 다른 서비스의 사례를 찾아 보고, 사용자가 자기 기록이 남기를 원하지 않을 것이라 판단해 완전 삭제로 전환했습니다.',
+      options: '탈퇴한 뒤에도 개인 정보가 남는 부담과, 기존 데이터가 회원을 참조하는 관계를 함께 따져 계정을 완전 삭제하기로 했습니다.',
       decision: '**계정은 완전 삭제**하고, 게시글 · 댓글은 soft delete로 남기되 **작성자를 비워 "탈퇴한 회원"으로 표시**했습니다. 리더가 탈퇴한 팀은 리더를 null로 처리했습니다.',
       result: '출시 후 운영하는 동안 **탈퇴로 생긴 오류가 없었습니다**.',
-      learned: '데이터 무결성은 기능이 아니라 설계의 문제입니다. 탈퇴 하나가 여러 도메인으로 번졌습니다.',
+      learned: '탈퇴 하나에 게시글뿐 아니라 댓글 · 팀 소속 · 팀 리더까지 얽혀 있었습니다. 이후에는 데이터를 바꾸기 전에 다른 도메인에서 어떻게 참조되는지부터 확인합니다.',
       evidence: [{ label: '탈퇴 처리 코드', url: `${SSABREE_SRC}/member/service/MemberService.java#L273-L361` }],
     },
     {
       title: 'Jackson 3 + Redis 직렬화 연쇄 장애',
       problem: 'Redis 직렬화 설정이 전부 깨졌습니다.',
       cause: 'Spring Boot 4.0이 Jackson 3을 강제하면서 패키지가 바뀌었습니다. 너무 최신 버전이라 AI 도구의 도움도 제한적이었습니다.',
-      solution: '팀원과 함께 **GenericJacksonJsonRedisSerializer**로 교체해 @class 필드로 타입 정보를 보존하고 역직렬화 실패를 해결했습니다. **저는 에러 로그로 원인을 추적**했고, 웹에서 자료를 찾은 것은 팀원입니다.',
-      result: 'Redis 캐시가 정상으로 돌아왔습니다.',
-      learned: '검증되지 않은 최신 버전은 일정에 위험이 됩니다.',
+      solution: '**에러 로그를 추적해** Jackson 3 전환으로 직렬화 설정이 깨진 것을 확인했습니다. 팀원과 함께 **GenericJacksonJsonRedisSerializer**로 교체해 @class 필드로 타입 정보를 보존하도록 바꿨습니다.',
+      result: '역직렬화 오류가 사라지고 Redis 캐시가 정상으로 돌아왔습니다.',
       evidence: [{ label: '직렬화 설정', url: `${SSABREE_SRC}/global/config/CacheConfig.java#L41` }],
     },
   ] as Trouble[],
   retro: {
     lines: [
-      '웹 · Android · iOS 세 클라이언트와 API를 5차까지 고치며, **엔드포인트만이 아니라 Request · Response까지 합의**해야 수정이 줄어든다는 것을 배웠습니다.',
-      '탈퇴 하나가 팀 · 게시글 · 댓글로 번지는 것을 4일간 추적하며, **데이터 무결성은 기능이 아니라 설계의 문제**라는 것을 알게 되었습니다.',
-      'Spring Boot 4 · Jackson 3 전환 장애를 겪고, **검증되지 않은 최신 버전은 일정에 위험**이라는 기준이 생겼습니다.',
+      '웹 · Android · iOS와 API를 5차까지 고친 뒤로, 명세에 **Request · Response 필드까지 적고 Swagger로 공유**하게 되었습니다.',
+      '탈퇴 하나가 팀 · 게시글 · 댓글로 번지는 것을 4일간 추적한 뒤로, **데이터를 바꾸기 전에 참조하는 곳부터 확인**합니다.',
+      'Spring Boot 4 · Jackson 3처럼 막 나온 버전은 참고 자료가 적어, **에러 로그를 직접 따라가며 원인을 좁혀야** 했습니다.',
     ],
-    lesson: '처음부터 완벽한 설계는 없지만, 약속(명세)을 먼저 맞추면 수정이 줄어듭니다.',
+    lesson: '엔드포인트만 정하면 충분하다고 생각했지만, Request · Response 필드까지 합의해야 세 클라이언트가 함께 움직일 수 있었습니다.',
     link: { label: '블로그 회고 전문', url: 'https://dyomyo.tistory.com/118' },
   } as Retro,
 }
@@ -193,11 +192,11 @@ export const project2 = {
   titleKr: true,
   cover: {
     kicker: 'PROJECT 02 · 기업연계',
-    catch: '강의를 2초 안에 영어 자막 · 음성으로 옮기는, 노트북 한 대에서 도는 AI 번역입니다.',
+    catch: '강의자의 한국어 발화를 영어 자막과 음성으로 바꿔 주는, 강의자 PC 한 대에서 도는 AI 번역 앱입니다.',
     facts: [
       { k: '기간', v: '2026.04.06 – 06.02 · 8주' },
       { k: '팀', v: '6인 · 팀장' },
-      { k: '담당', v: '요구사항 · 일정 관리, 설치 파일 배포, FastAPI 일부' },
+      { k: '담당', v: '설치 파일 배포 · 로컬 FastAPI API · 요구사항 · 일정 관리' },
       { k: '기여', v: '커밋 132' },
     ],
     story: [
@@ -216,7 +215,7 @@ export const project2 = {
       numbers: [
         { value: '1위', label: '본선 · 11팀' },
         { value: '3위', label: '전국 전시발표회 · 117팀' },
-        { value: '2초', label: '목표 지연 유지' },
+        { value: '2초', label: '시연 기준 발화 → 자막 · 음성' },
       ],
       notes: ['시연에서 발화 뒤 **2초 안에 자막 · 음성** 확인', '고사양 서버 없이 **노트북 한 대로 시연**'],
       award: '삼성청년SW·AI아카데미 · 2026',
@@ -248,9 +247,9 @@ export const project2 = {
   ] as Shot[],
   roles: [
     { no: '01', title: 'Electron 배포 파이프라인', desc: '**PyInstaller → electron-builder → Inno Setup** 3단계로 패키징했습니다. 강의실 PC를 고려해 **관리자 권한 없는 per-user 설치**와 디스크 용량 사전 체크를 넣었습니다. 설치 파일 제작에는 Claude Code를 썼고, 결과는 테스트로 확인했습니다.' },
-    { no: '02', title: '설치 · 모델 다운로드 플로우', desc: '대용량 AI 모델의 다운로드 · 설치 과정을 **비개발자도 통과할 수 있는 사용자 플로우**로 설계하고 구현했습니다.' },
-    { no: '03', title: '팀장 리딩', desc: '기업 요구사항 명세와 일정을 관리했습니다. AI · Frontend · Backend가 만나는 **통합 지점(배포 · 역할 분담)을 조율**하고 최종 책임을 졌습니다.' },
-    { no: '04', title: 'FastAPI 백엔드', desc: 'Python FastAPI 기반 서버 API 일부를 구현했습니다.' },
+    { no: '02', title: '설치 · 모델 다운로드 과정', desc: '13~14GB 모델을 첫 실행 때 내려받는 과정을 만들었습니다. FastAPI에 **디스크 여유 공간 확인 · 다운로드 시작 API**를 두고, 진행률 측정과 오류 처리를 다듬어 **비개발자도 끝까지 설치할 수 있게** 했습니다.' },
+    { no: '03', title: 'FastAPI 백엔드', desc: '수강자 **초대 링크 API**(강의자 PC의 LAN IP 조회 · Windows 방화벽 규칙 자동 등록), **강의자 역할 접근 제한**(강의자 PC 자신에서만 접속 허용 · 중복 연결 거부), **강의 자막 자동 저장 · 다운로드 API**를 구현했습니다.', evidence: [{ label: '초대 링크', url: `${BUNMIN_COMMIT}/ac2047806a1fbaa5a1f7e5fc22abfb8616ee844a` }, { label: '접근 제한', url: `${BUNMIN_COMMIT}/41b5fa35ecef42a1e9067e2d1f183df1f3fb2772` }, { label: '자막 저장', url: `${BUNMIN_COMMIT}/06043bf664ad9acd50b301bb06314a4de724d0e8` }] },
+    { no: '04', title: '팀장 · 협업', desc: '기업 요구사항 명세와 일정을 관리했습니다. AI · Frontend · Backend 결과물을 **하나의 설치본으로 합치는 통합 과정과 역할 분담을 조율**했습니다.' },
   ] as RowItem[],
   /* 기술 선정 — Electron은 본인 경험, PyInstaller · Inno Setup은 저장소 설치 문서 · installer.iss 기준 */
   tech: [
@@ -269,15 +268,19 @@ export const project2 = {
       options: '클라우드 GPU 서버 대여, 기능 · 목표 축소, 노트북 한 대에서 모든 AI를 처리하는 온디바이스 중에서 팀 의견이 크게 갈렸습니다.',
       decision: '**말로 결론 내지 않고 노트북에서 모델을 직접 실행한 결과로 정하자고 제안**했습니다. GPU 서버는 비용과 강의실의 서버 · 네트워크 의존 때문에 제외했고, 축소안은 온디바이스가 가능하다는 것을 확인하면서 필요가 없어졌습니다.',
       solution: '3주간의 검증 끝에 온디바이스 앱으로 방향을 바꿨습니다. 요구사항 명세를 다시 쓰고 일정을 재편했습니다.',
-      result: '**2초 목표를 유지한 채 완성**했습니다(시연에서 발화 뒤 2초 안에 자막 · 음성 확인). 본선 1위(11팀), 전국 3위(117팀)를 받았습니다.',
+      result: '고사양 서버 없이 완성했고, **최종 시연에서 발화 뒤 2초 안에 자막과 음성이 나오는 것**을 확인했습니다. 본선 1위(11팀), 전국 3위(117팀)를 받았습니다.',
     },
     {
       title: '개발 환경에선 되던 AI 기능이 설치본에서 멈춤',
-      problem: '개발 PC에서 정상 동작하던 AI 기능이 패키징된 설치본에서만 동작하지 않았습니다.',
-      cause: '프로세스 실행 · 통신 쪽 문제였습니다.',
-      solution: '개발 환경과 설치 대상 PC의 차이를 하나씩 대조하며 고쳤습니다. **"내 PC에서 되는 것이 다른 PC에서도 되는지" 확인하는 검증을 배포 절차에 넣었습니다**.',
-      result: '설치본에서도 AI 기능이 정상 동작했고, 다른 PC 검증이 배포 절차가 되었습니다.',
-      learned: '다른 PC에서도 되는지 확인하는 것까지가 제품을 만드는 일입니다. 배포까지가 제품입니다.',
+      problem: '개발 PC에서는 되던 마이크 인식 · 음성 인식 · TTS가 패키징된 설치본에서만 동작하지 않았습니다.',
+      cause: '원인은 세 가지였습니다. 설치본은 화면을 **file://로 열어** Chromium이 보안 컨텍스트로 보지 않고 **마이크(getUserMedia)를 막았습니다**. PyInstaller는 **VAD 모델(silero_vad) · TTS 발음 데이터(espeak-ng-data)를 빠뜨렸고**, 설치 때 가중치 없이 **빈 폴더만 남은 모델 디렉토리를 정상 모델로 인식**했습니다.',
+      solution: '백엔드 /health 응답을 기다린 뒤 **http://127.0.0.1로 화면을 열도록** 바꾸고, PyInstaller spec에 **빠진 데이터 파일을 추가**했습니다. 모델 폴더는 **가중치 파일이 있을 때만 쓰도록** 검사했습니다. 이후 다른 PC에 설치해 확인하는 단계를 배포 절차에 넣었습니다.',
+      result: '설치본에서도 마이크 · 음성 인식 · TTS가 정상 동작했습니다.',
+      evidence: [
+        { label: '마이크 · 화면 로드', url: `${BUNMIN_COMMIT}/a398c662208e6ca9ab73f0acd70d4b5092a11e68` },
+        { label: '누락 데이터', url: `${BUNMIN_COMMIT}/bdad6096cacbd5071bd71c7d6cd2a637b02f1e0f` },
+        { label: '빈 모델 폴더', url: `${BUNMIN_COMMIT}/576f757b37cdbef1db68b831865dea9653ddca98` },
+      ],
     },
     {
       title: '관리자 권한 없는 강의실 PC에서 설치 실패',
@@ -293,11 +296,11 @@ export const project2 = {
   ] as Trouble[],
   retro: {
     lines: [
-      '비개발자가 설치하지 못하면 의미가 없습니다. **설치 · 용량 · 권한까지가 엔지니어의 책임 범위**라는 것을 강의실 PC에서 배웠습니다.',
+      '권한 없는 강의실 PC에서 설치가 막힌 뒤로, **설치 · 용량 · 권한을 기능만큼 먼저 확인**하게 되었습니다.',
       '팀 의견이 갈릴 때 **말이 아니라 실행 결과로 정하자고 제안**해, 3주 검증 끝에 온디바이스로 방향을 정했습니다.',
-      '팀장으로서 AI · Frontend · Backend가 만나는 **통합 지점(배포 · 일정 · 역할)을 조율하고 책임**졌습니다.',
+      '팀장으로서 AI · Frontend · Backend 결과물이 **하나의 설치본으로 합쳐지는 과정**을 조율했습니다.',
     ],
-    lesson: '다른 PC에서도 되는지 확인하는 것까지, 배포까지가 제품입니다.',
+    lesson: '내 PC에서 되던 기능이 설치본에서 멈춘 뒤로, 다른 PC에 설치해 확인하는 단계를 배포 절차에 넣었습니다.',
   } as Retro,
   award: {
     src: 'images/award.jpg',

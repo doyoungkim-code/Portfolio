@@ -484,7 +484,7 @@ html.fixed-canvas .pf-3d{left:0;right:0}
 
 /* ── JOURNEY: 위 60% 수상 사진, 아래 띠에 가로 계단 타임라인 ── */
 .pf-jn{position:relative;text-align:left}
-.pf-jn__head{max-width:520px}
+.pf-jn__head{max-width:720px}
 .pf-jn__head .pf-cover__sub{margin-top:14px}
 .pf-jn__head .pf-cover__sub p{font-size:16px;line-height:1.75}
 .pf-jn__band{position:relative;display:grid;grid-template-columns:1fr;gap:26px}

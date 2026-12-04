@@ -359,7 +359,7 @@ const SSABREE_ASIDES: DeepDiagrams['asides'] = {
     lead: 'EC2 한 대에서 Docker Compose로 Nginx · Spring · PostgreSQL · Redis를 구동합니다.',
     groups: [
       { head: '본인 담당', items: [
-        ['API', '인증 · 게시판 · STOMP 채팅 · 팀 매칭 · FCM 등 **20개 이상 도메인 모듈**'],
+        ['API', '인증 · 게시판 · STOMP 채팅 · 팀 매칭 · FCM 푸시 **담당 도메인 API**'],
         ['DB', 'ERD 1~3차 반복, **15개 이상 엔티티**(공동 설계) · Redis 인증 코드 TTL'],
         ['연동', 'Mattermost 본인 인증 · FCM 푸시(@Async) · solved.ac'],
       ] },
@@ -416,7 +416,7 @@ export function Project1() {
           intro: '교육생만 쓰는 폐쇄형 커뮤니티를 만들어, 스토어 출시 후 150명 이상이 썼습니다.',
           roles: '인증부터 채팅 · 매칭 · 푸시까지, 백엔드 도메인 모듈을 구현했습니다.',
           tech: '기술마다 이 서비스의 요구사항에서 고른 이유가 있습니다.',
-          retro: '약속(명세)을 먼저 맞추는 습관이 이 프로젝트에서 생겼습니다.',
+          retro: '세 클라이언트와 API를 맞추며, 명세를 쓰는 방식이 바뀌었습니다.',
         }}
       />
     </>
@@ -432,8 +432,8 @@ const BUNMIN_ASIDES: DeepDiagrams['asides'] = {
       { head: '본인 담당', items: [
         ['배포', '**PyInstaller → electron-builder → Inno Setup** 3단계 패키징'],
         ['설치', '관리자 권한 없는 per-user 설치 · 디스크 용량 사전 체크'],
-        ['모델', '13~14GB 모델을 첫 실행 때 받는 사용자 플로우'],
-        ['API', '로컬 FastAPI 서버 API 일부'],
+        ['모델', '13~14GB 모델을 첫 실행 때 받는 설치 과정'],
+        ['API', '초대 링크 · 강의자 접근 제한 · 자막 저장 · 설치 API(FastAPI)'],
       ] },
       { head: '팀원 담당', items: [
         ['AI', 'Whisper · NLLB-200 · TTS · Qwen3-VL'],
@@ -464,7 +464,7 @@ const BUNMIN_ASIDES: DeepDiagrams['asides'] = {
       { items: [
         ['01–03', '**설치** — 권한 없이 실행, 디스크 용량을 확인한 뒤 per-user로 설치'],
         ['04–05', '**앱 시작** — Electron이 백엔드 exe(FastAPI)를 실행'],
-        ['06–07', '**모델 준비** — 13~14GB 모델 다운로드 · 설치 플로우(본인)'],
+        ['06–07', '**모델 준비** — 13~14GB 모델 다운로드 · 설치 과정(본인)'],
         ['08–09', '**준비 완료** — localhost 응답을 받으면 강의 시작'],
       ] },
     ],
@@ -485,10 +485,10 @@ export function Project2() {
           asides: BUNMIN_ASIDES,
         }}
         headlines={{
-          intro: '고사양 서버 없이, 노트북 한 대에서 2초 목표를 지켰습니다.',
-          roles: '팀장으로 일정과 통합 지점을 조율하고, 설치 · 배포를 맡았습니다.',
+          intro: '서버 지원이 무산되자 직접 실행해 검증하고, 노트북 단독 실행으로 방향을 바꿨습니다.',
+          roles: '설치 · 배포와 로컬 FastAPI를 구현하고, 팀장으로 일정과 통합을 조율했습니다.',
           tech: '강의실 PC라는 배포 환경의 제약이 기술 선택을 정했습니다.',
-          retro: '설치 · 용량 · 권한까지가 엔지니어의 책임 범위였습니다.',
+          retro: '강의실 PC에서 실제로 설치되고 돌아가는 것까지 확인했습니다.',
         }}
       />
     </>
