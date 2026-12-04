@@ -28,18 +28,18 @@ export function SsabreeArch() {
         ]}
         boxes={[
           /* 클라이언트 (팀원) — 바닥판 왼쪽 위 대각선 */
-          { id: 'android', detail: '팀원 담당 — Android · iOS · Web 세 클라이언트가 같은 REST · STOMP API를 사용', x: -150, y: 20, ...C, title: 'Android 앱', sub: '팀원 담당', icon: SiAndroid, iconColor: '#3DDC84', muted: true, label: 'above' },
-          { id: 'ios', detail: '팀원 담당 — 원스토어 · 앱스토어 출시 후 150명 이상 사용', x: -150, y: 120, ...C, title: 'iOS 앱', sub: '팀원 담당', icon: SiApple, iconColor: '#E8EAF0', muted: true, label: 'above' },
-          { id: 'web', detail: '팀원 담당 — 웹 클라이언트', x: -150, y: 220, ...C, title: 'Web', sub: '팀원 담당', icon: FaGlobe, iconColor: '#C9CFE0', muted: true, label: 'above' },
+          { id: 'android', detail: '팀원 담당 — Android · iOS · Web 세 클라이언트가 같은 REST · STOMP API를 사용합니다.', x: -150, y: 20, ...C, title: 'Android 앱', sub: '팀원 담당', icon: SiAndroid, iconColor: '#3DDC84', muted: true, label: 'above' },
+          { id: 'ios', detail: '팀원 담당 — 원스토어 · 앱스토어 출시 후 150명 이상이 사용했습니다.', x: -150, y: 120, ...C, title: 'iOS 앱', sub: '팀원 담당', icon: SiApple, iconColor: '#E8EAF0', muted: true, label: 'above' },
+          { id: 'web', detail: '팀원 담당 — 웹 클라이언트입니다.', x: -150, y: 220, ...C, title: 'Web', sub: '팀원 담당', icon: FaGlobe, iconColor: '#C9CFE0', muted: true, label: 'above' },
           /* EC2 위 컨테이너 (Nginx는 팀원, 나머지는 본인) */
-          { id: 'nginx', detail: '팀원 담당 — 리버스 프록시 · WebSocket 프록시', x: 40, y: 40, ...S, title: 'Nginx', sub: '리버스 프록시 · WebSocket 프록시', icon: 'nginx', muted: true, label: 'above' },
-          { id: 'spring', detail: '본인 — 인증(JWT Access 30분 + Refresh 1년 · Spring Security 필터 체인) · 게시판 · STOMP 채팅(SockJS 폴백) · 팀 매칭 · FCM — 20+ 도메인 모듈', x: 130, y: 130, w: 90, d: 64, h: 36, title: 'Spring Boot API', sub: 'Security(JWT) · JPA · STOMP · FCM', icon: 'spring', mine: true, label: 'below' },
-          { id: 'postgres', detail: '본인(공동 설계) — ERD 1~3차 반복, 15+ 엔티티 · 44 Repository. 댓글 Soft Delete(트리 보존), 커서 기반 페이지네이션', x: 60, y: 240, ...S, title: 'PostgreSQL', sub: '15+ 엔티티 · Soft Delete', icon: 'postgres', mine: true, label: 'left' },
-          { id: 'redis', detail: '본인 — 회원가입 인증 코드(3분) · 인증 완료 표시(30분)를 TTL로 저장해 만료 처리를 Redis에 맡김. Jackson 3 전환 때 직렬화 장애를 팀원과 함께 해결(GenericJacksonJsonRedisSerializer, 본인은 에러 로그로 원인 추적)', x: 240, y: 60, ...S, title: 'Redis', sub: '인증 코드 TTL', icon: 'redis', mine: true, label: 'right' },
+          { id: 'nginx', detail: '팀원 담당 — 리버스 프록시와 WebSocket 프록시입니다.', x: 40, y: 40, ...S, title: 'Nginx', sub: '리버스 프록시 · WebSocket 프록시', icon: 'nginx', muted: true, label: 'above' },
+          { id: 'spring', detail: '본인 — 인증(JWT Access 30분 + Refresh 1년 · Spring Security 필터 체인), 게시판, STOMP 채팅(SockJS 폴백), 팀 매칭, FCM 등 20개 이상의 도메인 모듈을 구현했습니다.', x: 130, y: 130, w: 90, d: 64, h: 36, title: 'Spring Boot API', sub: 'Security(JWT) · JPA · STOMP · FCM', icon: 'spring', mine: true, label: 'below' },
+          { id: 'postgres', detail: '본인(공동 설계) — ERD를 1~3차까지 반복해 15개 이상의 엔티티 · 44 Repository를 설계했습니다. 댓글 Soft Delete(트리 보존)와 커서 기반 페이지네이션을 적용했습니다.', x: 60, y: 240, ...S, title: 'PostgreSQL', sub: '15+ 엔티티 · Soft Delete', icon: 'postgres', mine: true, label: 'left' },
+          { id: 'redis', detail: '본인 — 회원가입 인증 코드(3분) · 인증 완료 표시(30분)를 TTL로 저장해 만료 처리를 Redis에 맡겼습니다. Jackson 3 전환 때 생긴 직렬화 장애는 팀원과 함께 해결했습니다(GenericJacksonJsonRedisSerializer, 저는 에러 로그로 원인 추적).', x: 240, y: 60, ...S, title: 'Redis', sub: '인증 코드 TTL', icon: 'redis', mine: true, label: 'right' },
           /* 외부 연동 (본인) — 바닥판 오른쪽 위 대각선 */
-          { id: 'mattermost', detail: '본인 — 가입 시 Mattermost 메신저로 인증 코드를 보내 입력받아 SSAFY 교육생만 가입 (폐쇄형 커뮤니티의 자격 보증)', x: 20, y: -150, ...C, title: 'Mattermost', sub: 'SSAFY 본인 인증', icon: SiMattermost, iconColor: '#4A8CFF', mine: true, label: 'above' },
-          { id: 'fcm', detail: '본인 — Firebase Admin SDK. 댓글 · 수락 등 이벤트별 푸시를 @Async로 분리해 API 응답이 푸시 전송을 기다리지 않게 함', x: 120, y: -150, ...C, title: 'Firebase FCM', sub: '푸시 알림', icon: SiFirebase, iconColor: '#FFCA28', mine: true, label: 'above' },
-          { id: 'solvedac', detail: '본인 — 포트폴리오 CRUD · solved.ac 연동', x: 220, y: -150, ...C, title: 'solved.ac', sub: '포트폴리오 연동', icon: FaTrophy, iconColor: '#FFB020', mine: true, label: 'above' },
+          { id: 'mattermost', detail: '본인 — 가입할 때 Mattermost 메신저로 인증 코드를 보내 입력받아, SSAFY 교육생만 가입하도록 했습니다(폐쇄형 커뮤니티의 자격 보증).', x: 20, y: -150, ...C, title: 'Mattermost', sub: 'SSAFY 본인 인증', icon: SiMattermost, iconColor: '#4A8CFF', mine: true, label: 'above' },
+          { id: 'fcm', detail: '본인 — Firebase Admin SDK로 댓글 · 수락 등 이벤트별 푸시를 보냅니다. @Async로 분리해 API 응답이 푸시 전송을 기다리지 않게 했습니다.', x: 120, y: -150, ...C, title: 'Firebase FCM', sub: '푸시 알림', icon: SiFirebase, iconColor: '#FFCA28', mine: true, label: 'above' },
+          { id: 'solvedac', detail: '본인 — 포트폴리오 CRUD와 solved.ac 연동을 구현했습니다.', x: 220, y: -150, ...C, title: 'solved.ac', sub: '포트폴리오 연동', icon: FaTrophy, iconColor: '#FFB020', mine: true, label: 'above' },
         ]}
         captionAt={[-360, 372]}
       />
@@ -72,14 +72,14 @@ export function SsabreeFlow() {
           { pts: [[328, 320], [328, 410]], from: 'r2', to: 'p2', label: 'VERIFIED 있을 때만 가입', labelDx: 72, labelDy: 2, acc: true, flow: true },
         ]}
         boxes={[
-          { id: 'c1', detail: '가입 화면에서 기수 · 이름 · Mattermost ID 입력 후 인증 요청', step: 1, ...row(20, 0), title: '클라이언트', sub: '인증 요청', icon: FaMobileAlt, iconColor: '#C9CFE0', muted: true, label: 'left' },
-          { id: 's1', detail: '본인 — 교육생 명단과 기수 · 이름 · Mattermost ID를 대조한 뒤 SecureRandom으로 6자리 코드 생성', step: 2, ...row(20, 1), title: 'Spring API', sub: '명단 대조 · 코드 생성', icon: 'spring', mine: true, label: 'left' },
-          { id: 'm1', detail: '외부 — 기수별 웹훅으로 본인에게 DM 발송. 서버는 Mattermost 비밀번호를 받지 않음', step: 3, ...row(20, 2), title: 'Mattermost', sub: '본인에게 DM', icon: SiMattermost, iconColor: '#4A8CFF', muted: true, label: 'left' },
-          { id: 'r1', detail: '본인 — AUTH:{MM ID} 키에 코드 저장, TTL 3분. 만료되면 Redis가 알아서 지움', step: 4, ...row(20, 3), title: 'Redis', sub: 'AUTH · 3분', icon: 'redis', mine: true, label: 'left' },
-          { id: 'c2', detail: '메신저로 받은 6자리 코드를 앱에 입력', step: 1, ...row(300, 0), title: '클라이언트', sub: '코드 입력', icon: FaKeyboard, iconColor: '#C9CFE0', muted: true, label: 'left' },
-          { id: 's2', detail: '본인 — Redis의 AUTH 값과 비교. 일치하면 AUTH를 지워 재사용을 막음', step: 2, ...row(300, 1), title: 'Spring API', sub: '코드 확인', icon: 'spring', mine: true, label: 'left' },
-          { id: 'r2', detail: '본인 — VERIFIED:{MM ID}를 TTL 30분으로 저장. 가입 · 비밀번호 재설정은 이 키가 있을 때만 진행', step: 3, ...row(300, 2), title: 'Redis', sub: 'VERIFIED · 30분', icon: 'redis', mine: true, label: 'left' },
-          { id: 'p2', detail: '본인 — signUp이 VERIFIED를 확인한 뒤에만 회원 저장', step: 4, ...row(300, 3), title: 'PostgreSQL', sub: '회원 저장', icon: 'postgres', mine: true, label: 'left' },
+          { id: 'c1', detail: '가입 화면에서 기수 · 이름 · Mattermost ID를 입력하고 인증을 요청합니다.', step: 1, ...row(20, 0), title: '클라이언트', sub: '인증 요청', icon: FaMobileAlt, iconColor: '#C9CFE0', muted: true, label: 'left' },
+          { id: 's1', detail: '본인 — 교육생 명단과 기수 · 이름 · Mattermost ID를 대조한 뒤 SecureRandom으로 6자리 코드를 만듭니다.', step: 2, ...row(20, 1), title: 'Spring API', sub: '명단 대조 · 코드 생성', icon: 'spring', mine: true, label: 'left' },
+          { id: 'm1', detail: '외부 — 기수별 웹훅으로 본인에게 DM을 보냅니다. 서버는 Mattermost 비밀번호를 받지 않습니다.', step: 3, ...row(20, 2), title: 'Mattermost', sub: '본인에게 DM', icon: SiMattermost, iconColor: '#4A8CFF', muted: true, label: 'left' },
+          { id: 'r1', detail: '본인 — AUTH:{MM ID} 키에 코드를 TTL 3분으로 저장합니다. 만료되면 Redis가 알아서 지웁니다.', step: 4, ...row(20, 3), title: 'Redis', sub: 'AUTH · 3분', icon: 'redis', mine: true, label: 'left' },
+          { id: 'c2', detail: '메신저로 받은 6자리 코드를 앱에 입력합니다.', step: 1, ...row(300, 0), title: '클라이언트', sub: '코드 입력', icon: FaKeyboard, iconColor: '#C9CFE0', muted: true, label: 'left' },
+          { id: 's2', detail: '본인 — Redis의 AUTH 값과 비교합니다. 일치하면 AUTH를 지워 재사용을 막습니다.', step: 2, ...row(300, 1), title: 'Spring API', sub: '코드 확인', icon: 'spring', mine: true, label: 'left' },
+          { id: 'r2', detail: '본인 — VERIFIED:{MM ID}를 TTL 30분으로 저장합니다. 가입 · 비밀번호 재설정은 이 키가 있을 때만 진행됩니다.', step: 3, ...row(300, 2), title: 'Redis', sub: 'VERIFIED · 30분', icon: 'redis', mine: true, label: 'left' },
+          { id: 'p2', detail: '본인 — signUp이 VERIFIED를 확인한 뒤에만 회원을 저장합니다.', step: 4, ...row(300, 3), title: 'PostgreSQL', sub: '회원 저장', icon: 'postgres', mine: true, label: 'left' },
         ]}
         captionAt={[-500, 434]}
       />

@@ -276,9 +276,9 @@ export function Project1Deep() {
         flow: <SsabreeFlow />,
         seq: <SsabreeSeq />,
         notes: [
-          'EC2 한 대에 Docker Compose로 Nginx · Spring · PostgreSQL · Redis 구동',
-          '인증 코드는 TTL 3분, 확인되면 인증 완료 표시 TTL 30분 — 만료 처리를 Redis에 맡김',
-          'CONNECT의 JWT를 ChannelInterceptor에서 검증, 전송은 REST · 수신은 멤버별 토픽',
+          'EC2 한 대에서 Docker Compose로 Nginx · Spring · PostgreSQL · Redis를 구동합니다.',
+          '인증 코드는 TTL 3분, 확인되면 인증 완료 표시는 TTL 30분으로 저장해 만료 처리를 Redis에 맡겼습니다.',
+          'CONNECT의 JWT를 ChannelInterceptor에서 검증하고, 전송은 REST로, 수신은 멤버별 토픽으로 합니다.',
         ],
       }}
     />
@@ -303,9 +303,9 @@ export function Project2Deep() {
         flow: <BunminFlow />,
         seq: <BunminSeq />,
         notes: [
-          '서버 없이 강의자 PC 한 대에서 전 과정 처리(온디바이스)',
-          '발화 단위로 ASR → NMT → TTS, 목표 지연 2초 이내',
-          '설치 → 첫 실행까지, 관리자 권한 없는 강의실 PC 기준',
+          '서버 없이 강의자 PC 한 대에서 전 과정을 처리합니다(온디바이스).',
+          '발화 단위로 ASR → NMT → TTS를 거치며, 목표 지연은 2초 이내입니다.',
+          '설치부터 첫 실행까지, 관리자 권한이 없는 강의실 PC를 기준으로 했습니다.',
         ],
       }}
     />

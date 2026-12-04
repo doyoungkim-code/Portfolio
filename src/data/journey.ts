@@ -12,19 +12,19 @@ export const journeyRows: JourneyRow[] = [
     start: '2018.03',
     date: '2018.03 — 2024.02',
     name: '영남대학교 · 정보통신공학과',
-    desc: 'CS 기초 전공 — 자료구조 · 알고리즘 · 네트워크 · OS',
+    desc: '자료구조 · 알고리즘 · 네트워크 · OS 등 CS 기초를 전공했습니다.',
   },
   {
     start: '2024.02',
     date: '2024.02 — 2025.06',
     name: '42경산 · 1기 본과정',
-    desc: 'C/C++ 시스템 프로그래밍 · 피어 리뷰',
+    desc: 'C/C++ 시스템 프로그래밍을 피어 리뷰로 익혔습니다.',
   },
   {
     start: '2025.07',
     date: '2025.07 — 2026.06',
     name: 'SSAFY 14기 · 전공 Java 과정',
-    desc: 'Java/Spring Boot · 기획부터 출시 · 운영까지',
+    desc: 'Java/Spring Boot로 기획부터 출시 · 운영까지 경험했습니다.',
   },
 ]
 
