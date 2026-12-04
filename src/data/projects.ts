@@ -1,5 +1,4 @@
 import type { TechKey } from '../components/TechIcon'
-import type { FocusRect } from '../components/DemoStage'
 
 export interface Evidence {
   label: string
@@ -64,9 +63,6 @@ export interface Retro {
 export const project1 = {
   id: 'p1',
   coverId: 'cv-p1',
-  detailId: 'dt-p1',
-  coverPage: '04',
-  demoPage: '05',
   device: 'phone' as const,
   title: 'SSABREE TIME',
   cover: {
@@ -106,18 +102,6 @@ export const project1 = {
     hash: 'autoplay',
     bare: true, /* 배경 없이 휴대폰만 */
     size: { w: 440, h: 880 }, /* 세로 논리 뷰포트 — 휴대폰이 꽉 차게 */
-    /* 챕터 전환 시 휴대폰 전체를 먼저 보여준 뒤, 기능이 일어나는 부분으로 확대 (논리 좌표).
-       가로는 항상 휴대폰 전체 폭(베젤 포함 x 36~404)을 담아 글자가 좌우로 잘리지 않게 하고, 세로 위치만 챕터별로 옮긴다 */
-    focus: {
-      0: { x: 36, y: 200, w: 368, h: 540 }, /* 로그인 폼 */
-      1: { x: 36, y: 20, w: 368, h: 540 },  /* 홈 상단: 인사말·D-Day·배너 */
-      2: { x: 36, y: 110, w: 368, h: 540 }, /* 게시글·투표·댓글 */
-      3: { x: 36, y: 110, w: 368, h: 540 }, /* 글쓰기 */
-      4: { x: 36, y: 130, w: 368, h: 540 }, /* 모집글·지원 */
-      5: { x: 36, y: 10, w: 368, h: 540 },  /* 나의 그룹 · 수락 헤드업 */
-      6: { x: 36, y: 290, w: 368, h: 540 }, /* 채팅방: 최근 메시지 + 입력창까지 (화면 하단 기준) */
-      7: { x: 36, y: 20, w: 368, h: 540 },  /* 알림함·마이페이지 */
-    } as Record<number, FocusRect>,
     title: 'SSABREE TIME 데모 — 갤럭시 폰 2대 실시간 동기화',
     steps: [
       '앱 시작 — 스플래시와 로그인 화면입니다',
@@ -203,9 +187,6 @@ export const project1 = {
 export const project2 = {
   id: 'p2',
   coverId: 'cv-p2',
-  detailId: 'dt-p2',
-  coverPage: '06',
-  demoPage: '07',
   device: 'monitor' as const,
   title: '번역의 민족',
   titleKr: true,
@@ -246,15 +227,6 @@ export const project2 = {
     path: 'demo/bunmin/index.html',
     hash: 'autoplay',
     size: { w: 1120, h: 700 }, /* 모니터 16:10 */
-    focus: {
-      0: { x: 40, y: 50, w: 660, h: 540 },
-      1: { x: 770, y: 10, w: 350, h: 340 },
-      2: { x: 40, y: 280, w: 660, h: 380 },
-      3: { x: 40, y: 50, w: 660, h: 540 },
-      4: { x: 520, y: 0, w: 600, h: 140 },
-      5: { x: 760, y: 330, w: 360, h: 320 },
-      6: { x: 0, y: 0, w: 1120, h: 700 },
-    } as Record<number, FocusRect>,
     title: '번역의 민족 데모 — 강의자 화면 자동 시연',
     steps: [
       '강의자료를 올리면 OCR → VLM 번역을 거칩니다',

@@ -38,7 +38,7 @@ export function Contact() {
   }, [])
 
   return (
-    <Cover id="cv-contact" nav="contact" page="08" num="08" variant="g3">
+    <Cover id="cv-contact" nav="contact" variant="g3">
       <DisplayTitle text="CONTACT" />
       <Reveal className="pf-cover__sub" delay={0.1}>
         <p>함께 만들 준비가 되어 있습니다.</p>

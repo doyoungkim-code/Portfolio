@@ -6,7 +6,7 @@ import { highlightLine, skillGroups, skillRows } from '../data/skills'
 
 export function Skills() {
   return (
-    <Cover id="cv-skills" nav="skills" page="03" num="03" variant="g2" next="cv-p1">
+    <Cover id="cv-skills" nav="skills" variant="g2">
       <DisplayTitle text="SKILLS" />
       <Reveal delay={0.18}>
         <div className="pf-panel">

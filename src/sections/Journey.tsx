@@ -81,7 +81,7 @@ export function Journey() {
   const pins = geo ? journeyCerts.map((c) => ({ c, x: pinX(c.date, anchors, geo.xs, geo.w) })) : []
 
   return (
-    <Cover id="cv-journey" nav="journey" page="02" num="02" variant="alt" bg={{ src: 'images/journey-bg.jpg' }} next="cv-skills">
+    <Cover id="cv-journey" nav="journey" variant="alt" bg={{ src: 'images/journey-bg.jpg' }}>
       <div className="pf-jn">
         <div className="pf-jn__head">
           <DisplayTitle text="JOURNEY" />

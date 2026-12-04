@@ -12,8 +12,9 @@ import { useFixedCanvas } from './hooks/useFixedCanvas'
 import { About } from './sections/About'
 import { Journey } from './sections/Journey'
 import { Skills } from './sections/Skills'
-import { Project1Cover, Project1Deep, Project2Cover, Project2Deep } from './sections/Projects'
+import { Project1, Project2 } from './sections/Projects'
 import { Contact } from './sections/Contact'
+import { PAGE_TOTAL } from './lib/pages'
 
 /* 모바일·저사양 기기에서는 3D 배경을 아예 올리지 않는다 (CSS 배경만으로 충분) */
 const use3d =
@@ -25,7 +26,7 @@ export default function App() {
   const { id, nav, tone, page } = useActiveSection()
   useSnapScroll()
   useFixedCanvas()
-  const rootClass = ['pf', tone === 'light' && 'pf--onlight', id.startsWith('dm-') && 'pf--ondemo']
+  const rootClass = ['pf', tone === 'light' && 'pf--onlight', id.startsWith('sl-') && 'pf--onslide']
     .filter(Boolean)
     .join(' ')
 
@@ -43,13 +44,11 @@ export default function App() {
           <About />
           <Journey />
           <Skills />
-          <Project1Cover />
-          <Project1Deep />
-          <Project2Cover />
-          <Project2Deep />
+          <Project1 />
+          <Project2 />
           <Contact />
         </main>
-        <PageCounter page={page} total="08" />
+        <PageCounter page={page} total={PAGE_TOTAL} />
       </div>
     </MotionConfig>
   )
