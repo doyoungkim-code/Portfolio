@@ -1,46 +1,88 @@
 import type { TechKey } from '../components/TechIcon'
 
-export interface SkillRow {
-  icon: TechKey
-  name: string
-  desc: string
+/** 활용 수준 — 숙련도 %가 아니라, 어디까지 해 봤는지로 구분 */
+export type SkillLevel = 'main' | 'used' | 'team'
+
+export const levelMeta: Record<SkillLevel, { label: string; desc: string }> = {
+  main: { label: '주력', desc: '직접 설계 · 구현하고 이유까지 설명할 수 있습니다' },
+  used: { label: '활용', desc: '맡은 기능에 직접 써 봤습니다' },
+  team: { label: '경험', desc: '팀이 구축한 환경에서 사용했습니다' },
 }
 
-export const skillRows: SkillRow[] = [
-  {
-    icon: 'spring',
-    name: 'Java · Spring Boot',
-    desc: 'Spring MVC 아키텍처 기반으로 인증 · 게시판 · 실시간 채팅 · FCM 등 20개 이상의 도메인 모듈을 구현해 원스토어 · 앱스토어에 출시했습니다.',
-  },
-  {
-    icon: 'postgres',
-    name: 'RDBMS · JPA + PostgreSQL',
-    desc: 'ERD를 3차까지 반복하며 15개 이상의 엔티티로 관계형 스키마를 함께 설계했습니다(44 Repository). 댓글 Soft Delete와 커서 기반 페이지네이션을 실제로 적용했습니다.',
-  },
-  {
-    icon: 'redis',
-    name: 'Redis',
-    desc: '회원가입 인증 코드(3분) · 인증 완료 표시(30분)를 TTL로 저장해 만료 처리를 Redis에 맡겼습니다. Spring Boot 4 · Jackson 3 전환 때는 직렬화 장애의 원인을 에러 로그로 추적했습니다.',
-  },
-  {
-    icon: 'cpp',
-    name: 'C / C++',
-    desc: '42경산에서 Unix 프로세스 · 메모리 관리를 직접 구현하며 시스템 프로그래밍 기초를 다졌습니다.',
-  },
-]
-
-export interface SkillGroup {
-  label: string
+export interface SkillArea {
+  area: string
+  level: SkillLevel
   keys: TechKey[]
+  /** 아이콘 없는 세부 기술 */
+  tags?: string[]
+  /** "~할 수 있습니다" 문장 */
+  can: string[]
+  /** 그렇게 말할 수 있는 근거 — 프로젝트 슬라이드로 연결 */
+  proof?: { text: string; href: string }
 }
 
-/** 주력 외 기술 — 프로젝트와 연결되는 것만, 영역별로 나누고 본인 몫과 팀 환경을 구분해 표시 */
-export const skillGroups: SkillGroup[] = [
-  { label: 'Backend · 사용해 봄', keys: ['python', 'fastapi'] },
-  { label: 'Desktop · 배포', keys: ['electron'] },
-  { label: 'Infra · 팀 환경에서 사용', keys: ['aws', 'nginx', 'docker'] },
-  { label: 'Tools', keys: ['git'] },
+/** 주력 — 프로젝트에서 본인이 직접 맡은 영역 */
+export const mainSkills: SkillArea[] = [
+  {
+    area: 'Backend',
+    level: 'main',
+    keys: ['java', 'spring', 'jpa'],
+    tags: ['Spring Security · JWT', 'WebSocket STOMP', 'FCM · @Async'],
+    can: [
+      'Spring Boot로 인증 · 게시판 · 실시간 채팅 · 푸시 같은 도메인 API를 설계하고 구현할 수 있습니다.',
+      'Spring Security 필터 체인과 JWT(Access · Refresh)로 인증 · 인가를 구성할 수 있습니다.',
+    ],
+    proof: { text: '싸브리타임 · 20개 이상 도메인 모듈, 스토어 출시', href: '#sl-p1-roles' },
+  },
+  {
+    area: 'Database',
+    level: 'main',
+    keys: ['postgres', 'redis'],
+    tags: ['ERD 설계', 'Soft Delete', '커서 페이지네이션', 'TTL'],
+    can: [
+      'ERD를 반복해 관계형 스키마를 설계하고, 삭제 · 참조 무결성 문제를 추적해 고칠 수 있습니다.',
+      'Redis TTL로 잠깐만 유효한 값(인증 코드)을 저장해 만료 처리를 맡길 수 있습니다.',
+    ],
+    proof: { text: '싸브리타임 · 15개 이상 엔티티, 탈퇴 FK 오류 해결', href: '#sl-p1-psr2' },
+  },
+  {
+    area: 'Desktop · 배포',
+    level: 'main',
+    keys: ['electron', 'python'],
+    tags: ['PyInstaller', 'electron-builder', 'Inno Setup'],
+    can: [
+      'Python 백엔드와 Electron 앱을 설치 파일 하나로 패키징하고, 빌드를 3단계로 자동화할 수 있습니다.',
+      '관리자 권한 · 디스크 용량처럼 실제 설치 환경의 제약을 고려해 배포할 수 있습니다.',
+    ],
+    proof: { text: '번역의 민족 · 패키징 파이프라인, per-user 설치', href: '#sl-p2-roles' },
+  },
 ]
 
-export const highlightLine =
-  '팀이 만든 AI 모델을 설치 파일(2~3GB)과 첫 실행 설치(합계 약 17GB)로 패키징하고, 3단계 패키징 파이프라인으로 빌드를 자동화했습니다.'
+/** 서브 — 써 봤거나 팀 환경에서 다룬 것 (과장하지 않게 한 줄씩) */
+export const subSkills: SkillArea[] = [
+  {
+    area: 'Python · FastAPI',
+    level: 'used',
+    keys: ['python', 'fastapi'],
+    can: ['FastAPI로 로컬에서 도는 서버 API 일부를 구현했습니다.'],
+  },
+  {
+    area: 'C / C++',
+    level: 'used',
+    keys: ['cpp'],
+    can: ['42경산에서 Unix 프로세스 · 메모리 관리를 직접 구현했습니다.'],
+  },
+  {
+    area: 'Infra',
+    level: 'team',
+    keys: ['aws', 'docker', 'nginx'],
+    can: ['팀이 EC2 · Docker Compose · Nginx로 구축한 환경에서 개발하고 운영했습니다.'],
+  },
+  {
+    area: 'Tools · 협업',
+    level: 'used',
+    keys: ['git'],
+    tags: ['Swagger'],
+    can: ['Git으로 협업하고, Swagger로 클라이언트와 API 명세를 맞췄습니다.'],
+  },
+]

@@ -296,18 +296,8 @@ body::-webkit-scrollbar-thumb:hover{background:#4C556E}
 .pf-jrow__date{font-family:var(--font-disp);font-weight:400;font-size:14px;letter-spacing:.08em;color:var(--accent)}
 .pf-cover--alt .pf-jrow__date{color:var(--pur)}
 .pf-jrow__name{font-weight:500;font-size:18px;color:var(--d-ink);transition:color .3s ease}
-.pf-jrow__desc{font-weight:300;font-size:15.5px;line-height:1.75;color:var(--d-ink2)}
+.pf-jrow__desc{font-weight:400;font-size:15.5px;line-height:1.75;color:var(--d-ink2)}
 
-.pf-srow{
-  display:grid;grid-template-columns:240px 1fr;gap:26px;align-items:baseline;
-  padding:11px 0;border-bottom:1px solid var(--d-line);
-  transition:transform .3s ease;
-}
-.pf-srow:hover{transform:translateX(3px)}
-.pf-srow:hover .pf-srow__name{color:var(--accent)}
-.pf-srow:last-child{border-bottom:0}
-.pf-srow__name{font-weight:500;font-size:18px;color:var(--d-ink);letter-spacing:.02em;transition:color .3s ease}
-.pf-srow__desc{font-weight:400;font-size:15.5px;line-height:1.75;color:var(--d-ink2)}
 
 .pf-covermeta{margin-top:22px}
 .pf-covermeta p{
@@ -395,7 +385,6 @@ body::-webkit-scrollbar-thumb:hover{background:#4C556E}
   .pf-cover__desc .pf-br{display:none}
   .pf-panel{padding:2px 20px}
   .pf-jrow{grid-template-columns:1fr;gap:4px;padding:16px 0}
-  .pf-srow{grid-template-columns:1fr;gap:6px;padding:15px 0}
   .pf-links{flex-direction:column;gap:12px;margin-top:36px}
   .pf-links__item{width:100%;min-width:0;flex-direction:row;justify-content:flex-start;gap:14px;padding:16px 18px}
   .pf-down{width:40px;height:40px;bottom:22px}
@@ -403,8 +392,6 @@ body::-webkit-scrollbar-thumb:hover{background:#4C556E}
 }
 
 /* ── 기술 아이콘 ── */
-.pf-srow__name{display:flex;align-items:center;gap:11px}
-.pf-srow__name svg,.pf-srow__name img{flex-shrink:0}
 .pf-techicon{display:block;object-fit:contain}
 .pf-techstrip{display:flex;flex-wrap:wrap;justify-content:center;margin:22px auto 0;max-width:960px}
 .pf-techstrip li{
@@ -423,11 +410,7 @@ body::-webkit-scrollbar-thumb:hover{background:#4C556E}
 .pf-techstrip--sm li span{font-size:9px}
 @media(max-width:860px){
   .pf-techstrip li{border-left:0;padding:8px 10px}
-  .pf-srow__name{gap:8px}
 }
-#cv-skills .pf-panel{margin-top:30px}
-#cv-skills .pf-covermeta--tight{margin-top:14px}
-#cv-skills{padding-top:112px;padding-bottom:90px}
 
 
 /* ── Contact: More projects ── */
@@ -584,15 +567,6 @@ html.fixed-canvas .pf-3d{left:0;right:0}
 }
 
 /* ── 글씨 확대 후 900px 캔버스에 맞추기 위한 간격 조정 ── */
-#cv-skills{padding-top:100px;padding-bottom:80px}
-#cv-skills .pf-overline{margin-bottom:22px}
-#cv-skills .pf-cover__sub{margin-top:22px}
-#cv-skills .pf-panel{margin-top:22px}
-@media(min-width:861px){#cv-skills .pf-srow{grid-template-columns:290px 1fr;padding:9px 0}}
-#cv-skills .pf-techstrip{margin-top:8px}
-.pf-skillgroups{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 56px;margin-top:18px}
-.pf-skillgroups h3{font-weight:500;font-size:13px;letter-spacing:.04em;color:var(--d-ink2);text-align:center}
-#cv-skills .pf-covermeta--tight{margin-top:10px}
 /* 수상 배너가 들어간 PROJECT 02 커버 — 900px에 맞춰 간격 축소 */
 #cv-journey .pf-panel{margin-top:22px}
 #cv-journey .pf-jrow{padding:15px 0}
@@ -848,4 +822,56 @@ html.fixed-canvas .pf-3d{left:0;right:0}
   .ps__body:has(>.dg-wrap){flex:1 1 auto}
   .ps-psr .psr__cell p{font-size:16px}
   .ps-card p{font-size:15.5px}
+}
+
+/* ═══════════════════════════════════════════════════════
+   SKILLS — 활용 수준(주력 · 활용 · 경험) + 할 수 있는 일 + 근거
+   ═══════════════════════════════════════════════════════ */
+#cv-skills{padding-top:96px;padding-bottom:84px}
+#cv-skills .pf-display{font-size:88px}
+.sk-legend{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 28px;margin-top:14px;font-size:13.5px;color:var(--d-ink2)}
+.sk-legend li{display:flex;align-items:center;gap:8px}
+.sk-level{
+  display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;flex-shrink:0;
+  font-size:12px;font-weight:700;letter-spacing:.04em;border:1px solid;
+}
+.sk-level--main{color:#9FB2FF;border-color:rgba(108,136,246,.6);background:rgba(70,100,230,.18)}
+.sk-level--used{color:var(--d-ink);border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.06)}
+.sk-level--team{color:var(--d-ink3);border-color:rgba(255,255,255,.16)}
+
+.sk-main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:26px;text-align:left}
+.sk-card{
+  display:flex;flex-direction:column;padding:22px 24px 18px;border-radius:8px;
+  border:1px solid rgba(108,136,246,.32);background:linear-gradient(180deg,rgba(70,100,230,.12),rgba(10,13,26,.72));
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+}
+.sk-card header,.sk-subcard header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sk-card h3{font-size:20px;font-weight:700;color:var(--d-ink)}
+.sk-icons{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px}
+.sk-icons li{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:500;color:var(--d-ink)}
+.sk-icons img,.sk-icons svg{flex-shrink:0}
+.sk-tags{margin-top:8px;font-size:13px;color:var(--d-ink3)}
+.sk-can{display:grid;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--d-line)}
+.sk-can li{position:relative;padding-left:14px;font-size:15px;line-height:1.7;color:var(--d-ink2)}
+.sk-can li::before{content:'';position:absolute;left:0;top:.72em;width:5px;height:5px;border-radius:50%;background:var(--accent)}
+.sk-proof{
+  display:flex;align-items:baseline;gap:8px;margin-top:auto;padding-top:14px;
+  font-size:13px;color:var(--d-ink2);transition:color var(--tr);
+}
+.sk-proof b{flex-shrink:0;font-weight:700;color:#9FB2FF}
+.sk-proof i{margin-left:auto;font-style:normal;color:#9FB2FF;transition:transform var(--tr)}
+.sk-proof:hover{color:var(--d-ink)}
+.sk-proof:hover i{transform:translateX(3px)}
+
+.sk-sub{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px;text-align:left}
+.sk-subcard{padding:14px 18px 16px;border:1px solid rgba(255,255,255,.1);border-radius:8px;background:rgba(10,13,26,.6)}
+.sk-subcard h3{font-size:15px;font-weight:700;color:var(--d-ink)}
+.sk-subcard .sk-icons{margin-top:8px}
+.sk-subcard .sk-icons li{font-size:12.5px;font-weight:400;color:var(--d-ink2)}
+.sk-subcard p{margin-top:8px;font-size:13.5px;line-height:1.65;color:var(--d-ink2)}
+
+@media(max-width:1023px){
+  #cv-skills .pf-display{font-size:clamp(38px,10.5vw,64px)}
+  .sk-legend{justify-content:flex-start;flex-direction:column;gap:6px}
+  .sk-main,.sk-sub{grid-template-columns:1fr}
 }
