@@ -24,7 +24,7 @@ function stepIndexOf(text: string): number {
 
 const projectNo = (p: Project) => p.cover.kicker.split(' · ')[0]
 
-/* ── 프로젝트 표지: 정보 · 이야기 · 작은 데모 ───────────────────────── */
+/* ── 프로젝트 표지: 왼쪽 정보 · 오른쪽 데모 ───────────────────────── */
 
 function CoverDemo({ p }: { p: Project }) {
   const [phase, setPhase] = useState('')
@@ -94,25 +94,6 @@ function ProjectCover({ p, variant }: { p: Project; variant?: Variant }) {
           </Reveal>
         </div>
 
-        <div className="pc__story">
-          {c.story.map((s, i) => (
-            <Reveal key={s.label} className="pc__step" delay={0.12 + i * 0.08}>
-              <span className="pc__label"><i>{String(i + 1).padStart(2, '0')}</i>{s.label}</span>
-              <h3>{s.head}</h3>
-              <p>{s.body}</p>
-            </Reveal>
-          ))}
-          <Reveal className={`pc__step pc__step--result${c.result.award ? ' pc__step--award' : ''}`} delay={0.3}>
-            <span className="pc__label"><i>03</i>결과{c.result.award && <em>🏆 {c.result.award}</em>}</span>
-            <div className="pc__nums">
-              {c.result.numbers.map((n) => (
-                <div key={n.label}><b>{n.value}</b><span>{n.label}</span></div>
-              ))}
-            </div>
-            <p>{c.result.note}</p>
-          </Reveal>
-        </div>
-
         <Reveal delay={0.2}>
           <CoverDemo p={p} />
         </Reveal>
@@ -124,6 +105,7 @@ function ProjectCover({ p, variant }: { p: Project; variant?: Variant }) {
 /* ── 슬라이드 공통 셸: 머리(프로젝트 · 장 제목 · 목차) + 본문 ─────────── */
 
 const CHAPTERS = [
+  { key: 'intro', label: '개요' },
   { key: 'arch', label: '아키텍처' },
   { key: 'roles', label: '역할 · 구현' },
   { key: 'tech', label: '기술 선정' },
@@ -150,21 +132,19 @@ function Slide({ p, slug, chapter, title, sub, variant, children }: SlideProps) 
   const no = CHAPTERS.findIndex((c) => c.key === chapter) + 1
   return (
     <Cover id={`sl-${p.id}-${slug}`} nav={p.id} variant={variant} demo>
+      <nav className="ps__toc" aria-label={`${p.title} 목차`}>
+        {CHAPTERS.map((c) => (
+          <a key={c.key} href={chapterHref(p, c.key)} className={c.key === chapter ? 'on' : undefined}>{c.label}</a>
+        ))}
+      </nav>
       <div className="ps">
         <header className="ps__head">
-          <div>
-            <p className="ps__crumb">{projectNo(p)} · {p.title}</p>
-            <h2 className="ps__title">
-              <i>{String(no).padStart(2, '0')}</i>
-              {title}
-              {sub && <span>{sub}</span>}
-            </h2>
-          </div>
-          <nav className="ps__toc" aria-label={`${p.title} 목차`}>
-            {CHAPTERS.map((c) => (
-              <a key={c.key} href={chapterHref(p, c.key)} className={c.key === chapter ? 'on' : undefined}>{c.label}</a>
-            ))}
-          </nav>
+          <h2 className="ps__title">
+            <i>{String(no).padStart(2, '0')}</i>
+            {title}
+            {sub && <span>{sub}</span>}
+          </h2>
+          <p className="ps__crumb">{projectNo(p)} · {p.title}</p>
         </header>
         <div className="ps__body">{children}</div>
       </div>
@@ -174,13 +154,34 @@ function Slide({ p, slug, chapter, title, sub, variant, children }: SlideProps) 
 
 /* ── 슬라이드 본문 ─────────────────────────────────── */
 
-function Diagram({ children, note }: { children: ReactNode; note: string }) {
+/** 다이어그램 옆 설명 칸 — 그림의 번호와 같은 순서로 읽는다 */
+export interface DiagramAside {
+  lead: string
+  groups: { head?: string; items: [string, string][] }[]
+}
+
+function Diagram({ children, aside }: { children: ReactNode; aside: DiagramAside }) {
   return (
-    <div className="dg-wrap">
-      {children}
-      <p className="dg-note">
-        <IsoLegendCube mine /> 본인 담당 &nbsp;·&nbsp; <IsoLegendCube muted /> 팀원 · 외부 &nbsp;·&nbsp; {note}
-      </p>
+    <div className="ps-dg">
+      <div className="dg-wrap">
+        {children}
+        <p className="dg-note">
+          <IsoLegendCube mine /> 본인 담당 &nbsp;·&nbsp; <IsoLegendCube muted /> 팀원 · 외부
+        </p>
+      </div>
+      <aside className="ps-dg__aside">
+        <p className="ps-dg__lead">{aside.lead}</p>
+        {aside.groups.map((g, gi) => (
+          <div className="ps-dg__group" key={g.head ?? gi}>
+            {g.head && <h3>{g.head}</h3>}
+            <ol>
+              {g.items.map(([n, t]) => (
+                <li key={n + t}><b>{n}</b><span>{rich(t)}</span></li>
+              ))}
+            </ol>
+          </div>
+        ))}
+      </aside>
     </div>
   )
 }
@@ -228,7 +229,32 @@ interface DeepDiagrams {
   arch: ReactNode
   flow: ReactNode
   seq: ReactNode
-  notes: [string, string, string]
+  asides: { arch: DiagramAside; flow: DiagramAside; seq: DiagramAside }
+}
+
+/** 개요 — 배경 · 내가 한 일 · 결과 */
+function IntroBody({ p }: { p: Project }) {
+  const c = p.cover
+  return (
+    <div className="ps-intro">
+      {c.story.map((st, i) => (
+        <article className="pc__step" key={st.label}>
+          <span className="pc__label"><i>{String(i + 1).padStart(2, '0')}</i>{st.label}</span>
+          <h3>{st.head}</h3>
+          <p>{st.body}</p>
+        </article>
+      ))}
+      <article className={`pc__step pc__step--result${c.result.award ? ' pc__step--award' : ''}`}>
+        <span className="pc__label"><i>03</i>결과{c.result.award && <em>🏆 {c.result.award}</em>}</span>
+        <div className="pc__nums">
+          {c.result.numbers.map((n) => (
+            <div key={n.label}><b>{n.value}</b><span>{n.label}</span></div>
+          ))}
+        </div>
+        <p>{c.result.note}</p>
+      </article>
+    </div>
+  )
 }
 
 function ProjectSlides({ p, variant, diagrams }: { p: Project; variant?: Variant; diagrams: DeepDiagrams }) {
@@ -236,8 +262,12 @@ function ProjectSlides({ p, variant, diagrams }: { p: Project; variant?: Variant
   const roleCols = p.roles.length % 3 === 0 && p.roles.length > 3 ? 3 : 2
   return (
     <>
+      <Slide {...s} slug="intro" chapter="intro" title="개요" sub={p.cover.catch}>
+        <IntroBody p={p} />
+      </Slide>
+
       <Slide {...s} slug="arch" chapter="arch" title="아키텍처">
-        <Diagram note={diagrams.notes[0]}>{diagrams.arch}</Diagram>
+        <Diagram aside={diagrams.asides.arch}>{diagrams.arch}</Diagram>
       </Slide>
 
       <Slide {...s} slug="roles" chapter="roles" title="역할 · 구현">
@@ -251,11 +281,11 @@ function ProjectSlides({ p, variant, diagrams }: { p: Project; variant?: Variant
       </Slide>
 
       <Slide {...s} slug="flow" chapter="flow" title="흐름" sub="데이터 플로우">
-        <Diagram note={diagrams.notes[1]}>{diagrams.flow}</Diagram>
+        <Diagram aside={diagrams.asides.flow}>{diagrams.flow}</Diagram>
       </Slide>
 
       <Slide {...s} slug="seq" chapter="flow" title="흐름" sub="시퀀스">
-        <Diagram note={diagrams.notes[2]}>{diagrams.seq}</Diagram>
+        <Diagram aside={diagrams.asides.seq}>{diagrams.seq}</Diagram>
       </Slide>
 
       {p.troubles.map((t, i) => (
@@ -279,6 +309,52 @@ function ProjectSlides({ p, variant, diagrams }: { p: Project; variant?: Variant
 
 /* ── PROJECT 01 · SSABREE TIME ───────────────────────── */
 
+const SSABREE_ASIDES: DeepDiagrams['asides'] = {
+  arch: {
+    lead: 'EC2 한 대에서 Docker Compose로 Nginx · Spring · PostgreSQL · Redis를 구동합니다.',
+    groups: [
+      { head: '본인 담당', items: [
+        ['API', '인증 · 게시판 · STOMP 채팅 · 팀 매칭 · FCM 등 **20개 이상 도메인 모듈**'],
+        ['DB', 'ERD 1~3차 반복, **15개 이상 엔티티**(공동 설계) · Redis 인증 코드 TTL'],
+        ['연동', 'Mattermost 본인 인증 · FCM 푸시(@Async) · solved.ac'],
+      ] },
+      { head: '팀원 담당', items: [
+        ['앱', 'Android · iOS · Web — 같은 REST · STOMP API 사용'],
+        ['배포', 'EC2 · Docker Compose · Nginx 리버스 프록시'],
+      ] },
+    ],
+  },
+  flow: {
+    lead: '회원가입 본인 인증을 두 단계로 나누고, 만료 처리는 Redis TTL에 맡겼습니다.',
+    groups: [
+      { head: '① 인증 코드 발송 · TTL 3분', items: [
+        ['1', '기수 · 이름 · Mattermost ID 입력'],
+        ['2', '명단과 대조한 뒤 **6자리 코드** 생성'],
+        ['3', '웹훅 DM 발송 — 서버는 비밀번호를 받지 않습니다'],
+        ['4', '**AUTH:{MM ID}**를 TTL 3분으로 저장'],
+      ] },
+      { head: '② 코드 확인 → 가입 · TTL 30분', items: [
+        ['1', '메신저로 받은 코드 입력'],
+        ['2', 'AUTH와 비교, 일치하면 지워 **재사용 차단**'],
+        ['3', '**VERIFIED:{MM ID}**를 TTL 30분으로 저장'],
+        ['4', 'VERIFIED가 있을 때만 회원 저장'],
+      ] },
+    ],
+  },
+  seq: {
+    lead: '채팅 메시지 한 건이 폰 A에서 폰 B까지 가는 과정입니다.',
+    groups: [
+      { items: [
+        ['01–02', '**연결** — Nginx가 Upgrade 헤더를 넘겨 /ws-stomp로 WebSocket 연결'],
+        ['03–04', '**인증** — CONNECT 헤더의 JWT를 ChannelInterceptor에서 검증'],
+        ['05', '**구독** — 폰 B는 자기 전용 토픽 /topic/user/{B}/chat/7을 구독'],
+        ['06–07', '**전송** — 폰 A는 REST로 보내고, 서버가 방 참여 검증 · 저장'],
+        ['08', '**수신** — 멤버별 토픽으로 전달해 "내 메시지" 여부를 서버가 계산'],
+      ] },
+    ],
+  },
+}
+
 export function Project1() {
   return (
     <>
@@ -289,11 +365,7 @@ export function Project1() {
           arch: <SsabreeArch />,
           flow: <SsabreeFlow />,
           seq: <SsabreeSeq />,
-          notes: [
-            'EC2 한 대에서 Docker Compose로 Nginx · Spring · PostgreSQL · Redis를 구동합니다.',
-            '인증 코드는 TTL 3분, 확인되면 인증 완료 표시는 TTL 30분으로 저장해 만료 처리를 Redis에 맡겼습니다.',
-            'CONNECT의 JWT를 ChannelInterceptor에서 검증하고, 전송은 REST로, 수신은 멤버별 토픽으로 합니다.',
-          ],
+          asides: SSABREE_ASIDES,
         }}
       />
     </>
@@ -301,6 +373,52 @@ export function Project1() {
 }
 
 /* ── PROJECT 02 · 번역의 민족 ───────────────────────── */
+
+const BUNMIN_ASIDES: DeepDiagrams['asides'] = {
+  arch: {
+    lead: '서버 없이 강의자 PC 한 대에서 전 과정을 처리합니다(온디바이스).',
+    groups: [
+      { head: '본인 담당', items: [
+        ['배포', '**PyInstaller → electron-builder → Inno Setup** 3단계 패키징'],
+        ['설치', '관리자 권한 없는 per-user 설치 · 디스크 용량 사전 체크'],
+        ['모델', '13~14GB 모델을 첫 실행 때 받는 사용자 플로우'],
+        ['API', '로컬 FastAPI 서버 API 일부'],
+      ] },
+      { head: '팀원 담당', items: [
+        ['AI', 'Whisper · NLLB-200 · TTS · Qwen3-VL'],
+        ['UI', 'Electron 강의자 화면 · 수강자 브라우저'],
+      ] },
+    ],
+  },
+  flow: {
+    lead: '왼쪽 줄은 강의 중 실시간 번역, 오른쪽 줄은 제가 맡은 설치 과정입니다.',
+    groups: [
+      { head: '실시간 번역 · 팀원 · 목표 2초', items: [
+        ['1', '마이크 입력을 VAD로 발화 단위로 끊음'],
+        ['2', 'Whisper로 한국어 음성 인식'],
+        ['3', 'NLLB-200으로 영어 번역'],
+        ['4–5', 'TTS 합성 후 수강자 브라우저에 동기화'],
+      ] },
+      { head: '설치 · 본인', items: [
+        ['1', '작은 모델까지 담은 **2~3GB setup.exe**'],
+        ['2–3', '**관리자 권한 없이** 설치 · 디스크 용량 사전 체크'],
+        ['4', '첫 실행 때 13~14GB 모델 다운로드 · 설치'],
+        ['5', '설치 완료 → 강의 시작'],
+      ] },
+    ],
+  },
+  seq: {
+    lead: '관리자 권한이 없는 강의실 PC에서 설치부터 강의 시작까지의 과정입니다.',
+    groups: [
+      { items: [
+        ['01–03', '**설치** — 권한 없이 실행, 디스크 용량을 확인한 뒤 per-user로 설치'],
+        ['04–05', '**앱 시작** — Electron이 백엔드 exe(FastAPI)를 실행'],
+        ['06–07', '**모델 준비** — 13~14GB 모델 다운로드 · 설치 플로우(본인)'],
+        ['08–09', '**준비 완료** — localhost 응답을 받으면 강의 시작'],
+      ] },
+    ],
+  },
+}
 
 export function Project2() {
   return (
@@ -313,11 +431,7 @@ export function Project2() {
           arch: <BunminArch />,
           flow: <BunminFlow />,
           seq: <BunminSeq />,
-          notes: [
-            '서버 없이 강의자 PC 한 대에서 전 과정을 처리합니다(온디바이스).',
-            '발화 단위로 ASR → NMT → TTS를 거치며, 목표 지연은 2초 이내입니다.',
-            '설치부터 첫 실행까지, 관리자 권한이 없는 강의실 PC를 기준으로 했습니다.',
-          ],
+          asides: BUNMIN_ASIDES,
         }}
       />
     </>
