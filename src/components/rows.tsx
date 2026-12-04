@@ -1,4 +1,5 @@
 import type { Evidence, RowItem, Trouble } from '../data/projects'
+import { rich } from '../lib/rich'
 
 /** 코드 · 커밋 근거 링크 */
 export function EvidenceLinks({ items }: { items?: Evidence[] }) {
@@ -21,7 +22,7 @@ export function DtRows({ items }: { items: RowItem[] }) {
           <span className="dt-row__no">{r.no}</span>
           <span className="dt-row__h">{r.title}</span>
           <p>
-            {r.desc}
+            {rich(r.desc)}
             <EvidenceLinks items={r.evidence} />
           </p>
         </div>

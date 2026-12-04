@@ -36,6 +36,13 @@ export interface Shot {
   alt: string
 }
 
+/** 회고 — 배움 몇 줄 + 마지막에 굵게 쓰는 교훈 한 문장 (레퍼런스 노트 형식) */
+export interface Retro {
+  lines: string[]
+  lesson: string
+  link?: Evidence
+}
+
 export const project1 = {
   id: 'p1',
   coverId: 'cv-p1',
@@ -46,7 +53,7 @@ export const project1 = {
   overline: 'PROJECT 01 — SHIPPED, OPERATED, 150+ USERS',
   title: 'SSABREE TIME',
   sub: 'SSAFY 교육생 전용 폐쇄형 커뮤니티 + 팀 매칭 서비스 — 출시 후 150명 이상이 실제로 사용했습니다.',
-  meta: '2026.01 – 2026.02 (6주) · 6인 · Backend (2명 중 1명)',
+  meta: '2026.01 – 2026.02 (6주) · 6인 · Backend 2명 중 1명 (인증 · 게시판 · 실시간 채팅 · 팀 매칭 · 푸시)',
   stack: ['java', 'spring', 'postgres', 'redis'] as TechKey[],
   repoUrl: 'https://github.com/doyoungkim-code/SSABREE_TIME',
   demo: {
@@ -100,31 +107,38 @@ export const project1 = {
     { src: 'images/ssabree-2.jpg', alt: 'SSABREE TIME 모바일 화면 2' },
   ] as Shot[],
   retroUrl: 'https://dyomyo.tistory.com/118',
+  overview: [
+    { no: '—', title: '서비스', desc: '**SSAFY 교육생 전용** 폐쇄형 커뮤니티 + 팀 · 스터디 매칭 앱. 에브리타임을 벤치마킹해 기획.' },
+    { no: '—', title: '핵심 요구', desc: '교육생만 가입해야 하는 커뮤니티 — **Mattermost 본인 인증**으로 가입 자격을 보증.' },
+    { no: '—', title: '기간 · 팀', desc: '2026.01.06 – 02.09 (6주) · 6인 · **Backend 2명 중 1명**.' },
+    { no: '—', title: '결과', desc: '원스토어 · 앱스토어 출시, **출시 1주 내 100명+ · 누적 150명+** 사용. 팀이 AWS EC2에 배포해 SSAFY 수료(2026.06)까지 운영.' },
+    { no: '—', title: '기여', desc: '본인 커밋 **158** (팀 전체 761).' },
+  ] as RowItem[],
   roles: [
-    { no: '01', title: '인증/인가', desc: 'JWT Access(30분)+Refresh(1년) 이중 토큰, Spring Security 필터 체인. 교육생 명단 대조 후 Mattermost DM으로 6자리 코드를 보내 Redis에 3분 TTL로 저장, 확인되면 30분짜리 인증 완료 표시가 있을 때만 가입.', evidence: [{ label: '인증 코드', url: `${SSABREE_SRC}/auth/service/MattermostAuthService.java#L83` }, { label: '가입 전 확인', url: `${SSABREE_SRC}/member/service/MemberService.java#L130` }] },
-    { no: '02', title: '게시판 · 검색', desc: 'CRUD · 좋아요 · 스크랩 · 투표, 커서 기반 페이지네이션, 인기 검색어(검색 기록 집계).' },
-    { no: '03', title: '실시간 채팅', desc: 'WebSocket STOMP 채팅 서버, 핸들러 레벨 JWT 검증.', evidence: [{ label: 'JWT 검증', url: `${SSABREE_SRC}/chat/handler/StompHandler.java#L43-L61` }] },
-    { no: '04', title: '팀/스터디 매칭', desc: '생성→모집→운영→종료 생명주기 API, 지원/수락/거절, Task 관리.' },
-    { no: '05', title: 'FCM 푸시', desc: 'Firebase Admin SDK 연동, 이벤트별 푸시, @Async 비동기 전송.', evidence: [{ label: '푸시 전송', url: `${SSABREE_SRC}/notification/service/FCMService.java#L19` }] },
-    { no: '06', title: 'DB 설계 (공동)', desc: 'ERD 1~3차 반복(15+ 엔티티), 댓글 Soft Delete(트리 보존), 포트폴리오 CRUD · solved.ac 연동.' },
+    { no: '01', title: '인증/인가', desc: '**JWT Access(30분) + Refresh(1년)** 이중 토큰, Spring Security 필터 체인. 교육생 명단 대조 후 Mattermost DM으로 6자리 코드를 보내 **Redis에 3분 TTL**로 저장, 확인되면 30분짜리 인증 완료 표시가 있을 때만 가입.', evidence: [{ label: '인증 코드', url: `${SSABREE_SRC}/auth/service/MattermostAuthService.java#L83` }, { label: '가입 전 확인', url: `${SSABREE_SRC}/member/service/MemberService.java#L130` }] },
+    { no: '02', title: '게시판 · 검색', desc: 'CRUD · 좋아요 · 스크랩 · 투표, **커서 기반 페이지네이션**, 인기 검색어(검색 기록 집계).' },
+    { no: '03', title: '실시간 채팅', desc: '**WebSocket STOMP** 채팅 서버, 연결 시 **핸들러 레벨 JWT 검증**.', evidence: [{ label: 'JWT 검증', url: `${SSABREE_SRC}/chat/handler/StompHandler.java#L43-L61` }] },
+    { no: '04', title: '팀/스터디 매칭', desc: '**생성 → 모집 → 운영 → 종료** 생명주기 API, 지원/수락/거절, Task 관리.' },
+    { no: '05', title: 'FCM 푸시', desc: 'Firebase Admin SDK 연동, 이벤트별 푸시, **@Async 비동기 전송**.', evidence: [{ label: '푸시 전송', url: `${SSABREE_SRC}/notification/service/FCMService.java#L19` }] },
+    { no: '06', title: 'DB 설계 (공동)', desc: '**ERD 1~3차 반복**(15+ 엔티티), 댓글 Soft Delete(트리 보존), 포트폴리오 CRUD · solved.ac 연동.' },
   ] as RowItem[],
   why: [
-    { no: '—', title: '@Async 푸시 분리', desc: 'API 응답이 푸시 전송을 기다리지 않도록 이벤트별 푸시를 비동기로 분리.' },
-    { no: '—', title: 'Mattermost 인증 코드', desc: 'SSAFY 교육생만 가입하게 하면서 서버가 Mattermost 비밀번호를 받지 않도록, 메신저로 인증 코드를 보내 입력받음.' },
-    { no: '—', title: '커서 페이지네이션', desc: '대량 게시글 조회를 고려해 커서 기반으로 목록을 조회.' },
+    { no: '—', title: '@Async 푸시 분리', desc: '**API 응답이 푸시 전송을 기다리지 않도록** 이벤트별 푸시를 비동기로 분리.' },
+    { no: '—', title: 'Mattermost 인증 코드', desc: 'SSAFY 교육생만 가입하게 하면서 **서버가 Mattermost 비밀번호를 받지 않도록**, 메신저로 인증 코드를 보내 입력받음.' },
+    { no: '—', title: '커서 페이지네이션', desc: '**대량 게시글 조회**를 고려해 커서 기반으로 목록을 조회.' },
   ] as RowItem[],
   /* 기술 선정 — PostgreSQL은 팀 결정 당시의 판단, Redis · STOMP는 저장소 코드(@67bdd1e)로 확인한 본인 구현 기준 */
   tech: [
-    { no: '01', title: 'PostgreSQL', desc: '팀과 함께 결정. 조인 · 서브쿼리가 많은 복잡한 쿼리에서도 성능이 안정적이고, 날짜 · 시간 함수가 풍부해 게시글 · 채팅 메시지처럼 시간순으로 쌓이는 데이터를 조회하기 좋다고 판단.' },
-    { no: '02', title: 'Redis', desc: '회원가입 인증 코드(3분) · 인증 완료 표시(30분)처럼 잠깐만 유효한 값을 TTL로 저장해 만료 처리를 Redis에 맡김. DB에 만료 시각 컬럼이나 정리 작업을 따로 둘 필요가 없음.', evidence: [{ label: 'TTL 저장', url: `${SSABREE_SRC}/auth/service/MattermostAuthService.java#L107-L117` }] },
-    { no: '03', title: 'WebSocket STOMP', desc: 'Polling 대신 구독으로 새 메시지를 즉시 받음. 전송은 REST로 받아 방 참여 검증 · 저장을 한 곳에서 처리한 뒤, 멤버마다 /topic/user/{id}/chat/{roomId}로 따로 보내 "내 메시지" 여부를 서버가 계산. 연결 시 JWT는 ChannelInterceptor에서 검증하고, WebSocket이 막힌 환경을 위해 SockJS 폴백을 둠.', evidence: [{ label: '설정', url: `${SSABREE_SRC}/global/config/WebSocketConfig.java#L32` }, { label: '멤버별 전송', url: `${SSABREE_SRC}/chat/service/ChatService.java#L184-L204` }] },
+    { no: '01', title: 'PostgreSQL', desc: '팀과 함께 결정. **조인 · 서브쿼리가 많은 복잡한 쿼리**에서도 성능이 안정적이고, **날짜 · 시간 함수가 풍부**해 게시글 · 채팅 메시지처럼 시간순으로 쌓이는 데이터를 조회하기 좋다고 판단.' },
+    { no: '02', title: 'Redis', desc: '회원가입 인증 코드(3분) · 인증 완료 표시(30분)처럼 **잠깐만 유효한 값을 TTL로 저장**해 만료 처리를 Redis에 맡김. DB에 만료 시각 컬럼이나 정리 작업을 따로 둘 필요가 없음.', evidence: [{ label: 'TTL 저장', url: `${SSABREE_SRC}/auth/service/MattermostAuthService.java#L107-L117` }] },
+    { no: '03', title: 'WebSocket STOMP', desc: '**Polling 대신 구독**으로 새 메시지를 즉시 받음. 전송은 REST로 받아 방 참여 검증 · 저장을 한 곳에서 처리한 뒤, **멤버마다 /topic/user/{id}/chat/{roomId}로 따로 보내** "내 메시지" 여부를 서버가 계산. 연결 시 JWT는 ChannelInterceptor에서 검증하고, WebSocket이 막힌 환경을 위해 SockJS 폴백을 둠.', evidence: [{ label: '설정', url: `${SSABREE_SRC}/global/config/WebSocketConfig.java#L32` }, { label: '멤버별 전송', url: `${SSABREE_SRC}/chat/service/ChatService.java#L184-L204` }] },
   ] as RowItem[],
   troubles: [
     {
       title: '엔드포인트만 적힌 명세서 — API를 5차까지 고친 이유',
       problem: '웹 · Android · iOS 팀의 요청에 맞춰 API를 5차까지 수정해야 했음.',
       cause: '처음 명세에 메서드와 엔드포인트만 적고 Request · Response body를 빠뜨림. DB를 API 설계보다 먼저 만들어 순서도 어긋남.',
-      solution: 'Request · Response body를 필드 단위로 채워 명세를 다시 쓰고 Swagger로 문서화.',
+      solution: '**Request · Response body를 필드 단위로** 채워 명세를 다시 쓰고 **Swagger로 문서화**.',
       result: '클라이언트 재요청이 줄어듦',
       learned: '처음부터 완벽한 설계는 없지만, Request · Response까지 먼저 합의하면 수정이 줄어듦.',
     },
@@ -133,8 +147,8 @@ export const project1 = {
       problem: '처음 soft delete였던 탈퇴를 완전 삭제로 바꾸자 FK 오류가 4일간 이어짐(출시 전).',
       cause: '팀 리더 · 게시글 · 댓글 · 팀 소속이 지워진 회원을 계속 참조함.',
       options: '관련 법과 다른 서비스의 사례를 찾아 보고, 사용자가 자기 기록이 남기를 원하지 않을 것이라 판단해 완전 삭제로 전환함.',
-      decision: '계정은 완전 삭제하고, 게시글 · 댓글은 soft delete로 남기되 작성자를 비워 "탈퇴한 회원"으로 표시. 리더가 탈퇴한 팀은 리더를 null로 처리.',
-      result: '출시 후 운영하는 동안 탈퇴로 생긴 오류 없음',
+      decision: '**계정은 완전 삭제**하고, 게시글 · 댓글은 soft delete로 남기되 **작성자를 비워 "탈퇴한 회원"으로 표시**. 리더가 탈퇴한 팀은 리더를 null로 처리.',
+      result: '출시 후 운영하는 동안 **탈퇴로 생긴 오류 없음**',
       learned: '데이터 무결성은 기능이 아니라 설계의 문제. 탈퇴 하나가 여러 도메인으로 번짐.',
       evidence: [{ label: '탈퇴 처리 코드', url: `${SSABREE_SRC}/member/service/MemberService.java#L273-L361` }],
     },
@@ -142,12 +156,21 @@ export const project1 = {
       title: 'Jackson 3 + Redis 직렬화 연쇄 장애',
       problem: 'Redis 직렬화 설정이 전부 깨짐.',
       cause: 'Spring Boot 4.0이 Jackson 3을 강제하면서 패키지가 바뀜. 너무 최신 버전이라 AI 도구의 도움도 제한적이었음.',
-      solution: '팀원과 함께 GenericJacksonJsonRedisSerializer로 교체해 @class 필드로 타입 정보를 보존, 역직렬화 실패 해결. 본인은 에러 로그로 원인 추적, 웹에서 자료를 찾은 것은 팀원.',
+      solution: '팀원과 함께 **GenericJacksonJsonRedisSerializer**로 교체해 @class 필드로 타입 정보를 보존, 역직렬화 실패 해결. **본인은 에러 로그로 원인 추적**, 웹에서 자료를 찾은 것은 팀원.',
       result: 'Redis 캐시 정상화',
       learned: '검증되지 않은 최신 버전은 일정에 위험이 됨.',
       evidence: [{ label: '직렬화 설정', url: `${SSABREE_SRC}/global/config/CacheConfig.java#L41` }],
     },
   ] as Trouble[],
+  retro: {
+    lines: [
+      '웹 · Android · iOS 세 클라이언트와 API를 5차까지 고치며, **엔드포인트만이 아니라 Request · Response까지 합의**해야 수정이 줄어든다는 것을 배움.',
+      '탈퇴 하나가 팀 · 게시글 · 댓글로 번지는 것을 4일간 추적하며, **데이터 무결성은 기능이 아니라 설계의 문제**임을 알게 됨.',
+      'Spring Boot 4 · Jackson 3 전환 장애를 겪고, **검증되지 않은 최신 버전은 일정에 위험**이라는 기준이 생김.',
+    ],
+    lesson: '처음부터 완벽한 설계는 없지만, 약속(명세)을 먼저 맞추면 수정이 줄어든다.',
+    link: { label: '블로그 회고 전문', url: 'https://dyomyo.tistory.com/118' },
+  } as Retro,
 }
 
 export const project2 = {
@@ -161,7 +184,7 @@ export const project2 = {
   title: '번역의 민족',
   titleKr: true,
   sub: '강의실의 한국어를 목표 2초 이내에 영어 음성 · 자막으로 — 서버 없이 노트북 한 대에서 도는 온디바이스 AI 번역.',
-  meta: '2026.04 – 2026.06 (8주) · 6인 · 팀장 / 배포 / FastAPI(일부) · SSAFY 자율 프로젝트(기업연계)',
+  meta: '2026.04 – 2026.06 (8주) · 6인 · 팀장 (요구사항 · 일정) · 배포 (3단계 패키징 · 설치 플로우) · FastAPI 일부 · SSAFY 자율 프로젝트(기업연계)',
   stack: ['python', 'fastapi', 'electron'] as TechKey[],
   repoUrl: 'https://github.com/doyoungkim-code/Bunmin',
   demo: {
@@ -206,36 +229,43 @@ export const project2 = {
     { src: 'images/translate-1.png', alt: '번역의 민족 화면 1' },
     { src: 'images/translate-2.png', alt: '번역의 민족 화면 2' },
   ] as Shot[],
+  overview: [
+    { no: '—', title: '서비스', desc: '강의실의 한국어 강의를 **영어 자막 · 음성으로 실시간 번역**하는 데스크톱 앱. SSAFY 자율 프로젝트(기업연계).' },
+    { no: '—', title: '핵심 요구', desc: '기업 목표는 **발화 후 2초 이내 번역**. 명세가 전제한 고사양 서버 지원이 무산되어 **노트북 한 대에서 모든 AI를 처리하는 온디바이스**로 전환.' },
+    { no: '—', title: '기간 · 팀', desc: '2026.04.06 – 06.02 (8주) · 6인 · **팀장** · 배포 · FastAPI(일부).' },
+    { no: '—', title: '결과', desc: '**본선 자율 프로젝트 1위(11팀) · 전국 전시발표회 3위(117팀)**.' },
+    { no: '—', title: '기여', desc: '본인 커밋 **132**.' },
+  ] as RowItem[],
   roles: [
-    { no: '01', title: 'Electron 배포 파이프라인', desc: 'PyInstaller → electron-builder → Inno Setup 3단계 패키징. 강의실 PC를 고려한 관리자 권한 없는 per-user 설치, 디스크 용량 사전 체크. 설치 파일 제작에 Claude Code를 쓰고, 결과는 테스트로 확인.' },
-    { no: '02', title: '설치 · 모델 다운로드 플로우', desc: '대용량 AI 모델의 다운로드 · 설치 과정을 비개발자도 통과할 수 있는 사용자 플로우로 설계 · 구현.' },
-    { no: '03', title: '팀장 리딩', desc: '기업 요구사항 명세 · 일정 관리. AI · Frontend · Backend가 만나는 통합 지점(배포 · 역할 분담)을 조율하고 최종 책임.' },
+    { no: '01', title: 'Electron 배포 파이프라인', desc: '**PyInstaller → electron-builder → Inno Setup** 3단계 패키징. 강의실 PC를 고려한 **관리자 권한 없는 per-user 설치**, 디스크 용량 사전 체크. 설치 파일 제작에 Claude Code를 쓰고, 결과는 테스트로 확인.' },
+    { no: '02', title: '설치 · 모델 다운로드 플로우', desc: '대용량 AI 모델의 다운로드 · 설치 과정을 **비개발자도 통과할 수 있는 사용자 플로우**로 설계 · 구현.' },
+    { no: '03', title: '팀장 리딩', desc: '기업 요구사항 명세 · 일정 관리. AI · Frontend · Backend가 만나는 **통합 지점(배포 · 역할 분담)을 조율**하고 최종 책임.' },
     { no: '04', title: 'FastAPI 백엔드', desc: 'Python FastAPI 기반 서버 API 일부 구현.' },
   ] as RowItem[],
   /* 기술 선정 — Electron은 본인 경험, PyInstaller · Inno Setup은 저장소 설치 문서 · installer.iss 기준 */
   tech: [
-    { no: '01', title: 'Electron', desc: '혼자 스케줄러 앱을 만들며 익힌 Electron을 팀 프로젝트에 적용. 팀이 만든 웹 화면을 데스크톱 앱으로 감싸고, Python 백엔드 실행 파일을 앱 안에 함께 넣어(extraResources) 하나의 프로그램으로 실행.' },
-    { no: '02', title: 'PyInstaller', desc: '강의실 PC에 Python 실행 환경을 따로 설치하지 않도록 FastAPI 백엔드와 의존성을 실행 파일 하나로 묶음.' },
-    { no: '03', title: 'Inno Setup', desc: 'electron-builder 기본 설치본(NSIS)은 32비트 메모리 매핑(mmap) 한계로 4GB가 넘는 설치 데이터를 압축하지 못해 Inno Setup으로 전환. 관리자 권한 없는 per-user 설치(PrivilegesRequired=lowest)와 설치 전 디스크 여유 공간 검사를 설치 스크립트로 구현.' },
+    { no: '01', title: 'Electron', desc: '혼자 스케줄러 앱을 만들며 익힌 Electron을 팀 프로젝트에 적용. 팀이 만든 **웹 화면을 데스크톱 앱으로 감싸고**, Python 백엔드 실행 파일을 앱 안에 함께 넣어(extraResources) **하나의 프로그램으로 실행**.' },
+    { no: '02', title: 'PyInstaller', desc: '강의실 PC에 **Python 실행 환경을 따로 설치하지 않도록** FastAPI 백엔드와 의존성을 실행 파일 하나로 묶음.' },
+    { no: '03', title: 'Inno Setup', desc: 'electron-builder 기본 설치본(NSIS)은 **32비트 메모리 매핑(mmap) 한계로 4GB가 넘는 설치 데이터를 압축하지 못해** Inno Setup으로 전환. 관리자 권한 없는 per-user 설치(PrivilegesRequired=lowest)와 설치 전 디스크 여유 공간 검사를 설치 스크립트로 구현.' },
   ] as RowItem[],
   why: [
-    { no: '—', title: 'per-user 설치', desc: '실제 강의실 PC에 관리자 권한이 없어, 권한 없이 설치되는 사용자 단위 설치를 택함.' },
-    { no: '—', title: '첫 실행 다운로드', desc: '설치 파일을 주고받기 좋게 2~3GB로 두고, 13~14GB 큰 모델은 첫 실행 때 내려받도록 나눔.' },
+    { no: '—', title: 'per-user 설치', desc: '실제 강의실 PC에 **관리자 권한이 없어**, 권한 없이 설치되는 사용자 단위 설치를 택함.' },
+    { no: '—', title: '첫 실행 다운로드', desc: '설치 파일을 **주고받기 좋게 2~3GB**로 두고, 13~14GB 큰 모델은 첫 실행 때 내려받도록 나눔.' },
   ] as RowItem[],
   troubles: [
     {
       title: '고사양 서버 없이 "2초 이내 번역"을 지켜야 했던 3주',
       problem: '명세서가 전제한 고사양 서버 지원이 무산됨. 기업이 요구한 목표(2초 이내 실시간 번역)는 그대로.',
       options: '클라우드 GPU 서버 대여 / 기능 · 목표 축소 / 노트북 한 대에서 모든 AI를 처리하는 온디바이스. 팀 의견이 크게 갈림.',
-      decision: '말로 결론 내지 않고 노트북에서 모델을 직접 실행한 결과로 정하자고 제안. GPU 서버는 비용과 강의실의 서버 · 네트워크 의존 때문에 제외했고, 축소안은 온디바이스가 가능함을 확인하면서 필요가 없어짐.',
+      decision: '**말로 결론 내지 않고 노트북에서 모델을 직접 실행한 결과로 정하자고 제안**. GPU 서버는 비용과 강의실의 서버 · 네트워크 의존 때문에 제외했고, 축소안은 온디바이스가 가능함을 확인하면서 필요가 없어짐.',
       solution: '3주간의 검증 끝에 온디바이스 앱으로 방향 전환. 요구사항 명세를 다시 쓰고 일정을 재편.',
-      result:'2초 목표 유지한 채 완성(시연에서 발화 뒤 2초 안에 자막 · 음성 확인) → 본선 1위 (11팀) · 전국 3위 (117팀)',
+      result: '**2초 목표를 유지한 채 완성**(시연에서 발화 뒤 2초 안에 자막 · 음성 확인) → 본선 1위 (11팀) · 전국 3위 (117팀)',
     },
     {
       title: '개발 환경에선 되던 AI 기능이 설치본에서 멈춤',
       problem: '개발 PC에서 정상 동작하던 AI 기능이 패키징된 설치본에서만 동작하지 않음.',
       cause: '프로세스 실행 · 통신 쪽 문제.',
-      solution: '개발 환경과 설치 대상 PC의 차이를 하나씩 대조하며 수정. "내 PC에서 되는 것이 다른 PC에서도 되는지" 확인하는 검증을 배포 절차에 포함.',
+      solution: '개발 환경과 설치 대상 PC의 차이를 하나씩 대조하며 수정. **"내 PC에서 되는 것이 다른 PC에서도 되는지" 확인하는 검증을 배포 절차에 포함**.',
       result: '설치본에서 AI 기능 정상 동작 · 타 PC 검증이 배포 절차에 편입',
       learned: '다른 PC에서도 되는지 확인하는 것까지가 제품을 만드는 일. 배포까지가 제품.',
     },
@@ -243,7 +273,7 @@ export const project2 = {
       title: '관리자 권한 없는 강의실 PC에서 설치 실패',
       problem: '실제 강의실 PC에서 설치조차 되지 않음.',
       cause: '강의실 PC에는 관리자 권한이 없는데 설치 과정이 관리자 권한을 요구함.',
-      decision: 'per-user 설치(관리자 권한 불필요)로 전환하고 설치 전 디스크 용량 체크를 추가. 설치 파일은 주고받기 좋게 2~3GB로 두고 13~14GB 모델은 첫 실행 때 받는 구조(합계 약 17GB).',
+      decision: '**per-user 설치(관리자 권한 불필요)**로 전환하고 **설치 전 디스크 용량 체크**를 추가. 설치 파일은 주고받기 좋게 2~3GB로 두고 13~14GB 모델은 첫 실행 때 받는 구조(합계 약 17GB).',
       result: '권한 없는 강의실 PC에서 설치 성공',
       evidence: [
         { label: 'per-user 전환 커밋', url: `${BUNMIN_COMMIT}/91c0492b5e42e65d212cae05c70d3289ab346294` },
@@ -251,6 +281,14 @@ export const project2 = {
       ],
     },
   ] as Trouble[],
+  retro: {
+    lines: [
+      '비개발자가 설치하지 못하면 의미가 없음 — **설치 · 용량 · 권한까지가 엔지니어의 책임 범위**라는 것을 강의실 PC에서 배움.',
+      '팀 의견이 갈릴 때 **말이 아니라 실행 결과로 정하자고 제안**해, 3주 검증 끝에 온디바이스로 방향을 정함.',
+      '팀장으로서 AI · Frontend · Backend가 만나는 **통합 지점(배포 · 일정 · 역할)을 조율하고 책임**짐.',
+    ],
+    lesson: '다른 PC에서도 되는지 확인하는 것까지 — 배포까지가 제품이다.',
+  } as Retro,
   award: {
     src: 'images/award.jpg',
     alt: 'SSAFY 전시발표회 수상 단체사진',

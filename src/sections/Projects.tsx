@@ -12,7 +12,8 @@ import { SsabreeArch, SsabreeFlow, SsabreeSeq } from '../components/diagrams/Ssa
 import { BunminArch, BunminFlow, BunminSeq } from '../components/diagrams/BunminDiagrams'
 import { IsoLegendCube } from '../components/diagrams/iso'
 import { project1, project2 } from '../data/projects'
-import type { Trouble } from '../data/projects'
+import type { Retro, Trouble } from '../data/projects'
+import { rich } from '../lib/rich'
 
 type Project = typeof project1 | typeof project2
 
@@ -65,6 +66,38 @@ function DiagramTab({ children, note }: { children: ReactNode; note: string }) {
   )
 }
 
+/** 글 위주 탭 — 데스크톱 패널은 overflow:hidden이라 안쪽에서 스크롤 */
+function TextTab({ children }: { children: ReactNode }) {
+  return <div className="dt-scroll">{children}</div>
+}
+
+/** 데이터 플로우 ↔ 시퀀스를 한 탭 안에서 전환 */
+function FlowTab({ flow, seq, notes }: { flow: ReactNode; seq: ReactNode; notes: [string, string] }) {
+  const [view, setView] = useState<'flow' | 'seq'>('flow')
+  return (
+    <>
+      <div className="dg-switch" role="group" aria-label="다이어그램 선택">
+        <button type="button" className={view === 'flow' ? 'on' : undefined} aria-pressed={view === 'flow'} onClick={() => setView('flow')}>데이터 플로우</button>
+        <button type="button" className={view === 'seq' ? 'on' : undefined} aria-pressed={view === 'seq'} onClick={() => setView('seq')}>시퀀스</button>
+      </div>
+      <DiagramTab note={view === 'flow' ? notes[0] : notes[1]}>{view === 'flow' ? flow : seq}</DiagramTab>
+    </>
+  )
+}
+
+/** 회고 — 배움 몇 줄 + 굵은 교훈 한 문장 */
+function RetroTab({ retro }: { retro: Retro }) {
+  return (
+    <TextTab>
+      <ul className="dt-retro">
+        {retro.lines.map((l) => <li key={l}>{rich(l)}</li>)}
+      </ul>
+      <p className="dt-lesson">{retro.lesson}</p>
+      {retro.link && <EvidenceLinks items={[retro.link]} />}
+    </TextTab>
+  )
+}
+
 /** 문제 → 해결 → 결과 */
 function Psr({ items }: { items: Trouble[] }) {
   return (
@@ -84,7 +117,7 @@ function Psr({ items }: { items: Trouble[] }) {
             <h4 className="psr__title">{t.title}</h4>
             <div className="psr__grid">
               {cells.map((c) => (
-                <div className={`psr__cell psr__cell--${c.kind}`} key={c.kind}><b>{c.label}</b><p>{c.text}</p></div>
+                <div className={`psr__cell psr__cell--${c.kind}`} key={c.kind}><b>{c.label}</b><p>{rich(c.text)}</p></div>
               ))}
             </div>
             <EvidenceLinks items={t.evidence} />
@@ -164,23 +197,24 @@ function ProjectDeep({ p, num, variant, next, diagrams }: DeepProps) {
           <DetailTabs
             overline="DEEP DIVE"
             tabs={[
-              /* 아키텍처(전체 그림) → 역할·구현(내가 한 일) 순 */
+              /* 프로젝트마다 같은 순서: 개요 → 전체 그림 → 내가 한 일 → 왜 → 흐름 → 문제 해결 → 회고 */
+              { id: 'overview', label: '개요', content: <TextTab><DtRows items={p.overview} /></TextTab> },
               { id: 'arch', label: '아키텍처', content: <DiagramTab note={diagrams.notes[0]}>{diagrams.arch}</DiagramTab> },
               {
                 id: 'roles',
                 label: '역할 · 구현',
                 content: (
-                  <>
+                  <TextTab>
                     <DtRows items={p.roles} />
                     <h4 className="dt-subhead">왜 이렇게 했나</h4>
                     <DtRows items={p.why} />
-                  </>
+                  </TextTab>
                 ),
               },
-              { id: 'tech', label: '기술 선정', content: <DtRows items={p.tech} /> },
-              { id: 'flow', label: '데이터 플로우', content: <DiagramTab note={diagrams.notes[1]}>{diagrams.flow}</DiagramTab> },
-              { id: 'seq', label: '시퀀스', content: <DiagramTab note={diagrams.notes[2]}>{diagrams.seq}</DiagramTab> },
-              { id: 'psr', label: '문제 → 해결 → 결과', content: <Psr items={p.troubles} /> },
+              { id: 'tech', label: '기술 선정', content: <TextTab><DtRows items={p.tech} /></TextTab> },
+              { id: 'flow', label: '흐름', content: <FlowTab flow={diagrams.flow} seq={diagrams.seq} notes={[diagrams.notes[1], diagrams.notes[2]]} /> },
+              { id: 'psr', label: '트러블슈팅', content: <TextTab><Psr items={p.troubles} /></TextTab> },
+              { id: 'retro', label: '회고', content: <RetroTab retro={p.retro} /> },
             ]}
           />
         </aside>

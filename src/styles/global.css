@@ -957,6 +957,33 @@ html.fixed-canvas .pf-3d{left:0;right:0}
 .psr__cell--o b,.psr__cell--l b{color:var(--d-ink3)}
 .psr__cell--d b{color:#46BE8C}
 .dt-subhead{font-weight:700;font-size:15px;color:var(--d-ink);margin:22px 0 4px;padding:0 10px}
+
+/* 핵심 키워드 굵게 — 훑어 읽어도 요점이 보이게 */
+.pf-deep .dt-row p b,.pf-deep .psr__cell p b,.pf-deep .dt-retro b{display:inline;font-family:inherit;font-size:inherit;letter-spacing:0;margin:0;font-weight:600;color:var(--d-ink)}
+/* 글 탭: 패널 안 스크롤 */
+.dt-scroll{flex:1;min-height:0;overflow-y:auto;padding-right:12px;scrollbar-width:thin;scrollbar-color:#3A4158 transparent}
+.dt-scroll::-webkit-scrollbar{width:7px}
+.dt-scroll::-webkit-scrollbar-thumb{background:#3A4158;border-radius:4px}
+/* 흐름 탭: 데이터 플로우 ↔ 시퀀스 전환 */
+.dg-switch{display:flex;gap:6px;margin:2px 0 8px}
+.dg-switch button{
+  font-size:12.5px;padding:5px 12px;border-radius:999px;color:var(--d-ink3);
+  border:1px solid var(--d-line);transition:color var(--tr),border-color var(--tr),background var(--tr);
+}
+.dg-switch button:hover{color:var(--d-ink)}
+.dg-switch button.on{color:var(--d-ink);border-color:var(--accent);background:rgba(108,136,246,.14)}
+.pf-cover--alt .dg-switch button.on{border-color:var(--pur);background:rgba(143,131,255,.14)}
+/* 회고 */
+.dt-retro{display:grid;gap:14px;padding:10px 10px 0}
+.dt-retro li{position:relative;padding-left:18px;font-size:14.5px;line-height:1.8;color:var(--d-ink2);word-break:keep-all}
+.dt-retro li::before{content:'';position:absolute;left:0;top:.8em;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.pf-cover--alt .dt-retro li::before{background:var(--pur)}
+.dt-lesson{
+  margin:22px 10px 12px;padding:16px 18px;border-left:3px solid var(--accent);
+  background:rgba(255,255,255,.04);font-weight:700;font-size:16.5px;line-height:1.6;color:var(--d-ink);word-break:keep-all;
+}
+.pf-cover--alt .dt-lesson{border-left-color:var(--pur)}
+.dt-scroll .dt-evidence{padding:0 10px}
 .dt-evidence{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px}
 .dt-evidence a{font-size:12.5px;color:var(--accent);border-bottom:1px solid transparent;transition:border-color .2s ease}
 .dt-evidence a:hover{border-bottom-color:currentColor}
