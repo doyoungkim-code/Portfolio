@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
+import { FaArrowUpRightFromSquare, FaGithub, FaPenNib } from 'react-icons/fa6'
 import { Cover } from '../components/Cover'
-import { DisplayTitle } from '../components/DisplayTitle'
 import { Reveal } from '../components/Reveal'
-import { Vitals } from '../components/Vitals'
 import { DetailTabs } from '../components/DetailTabs'
 import { DtRows, EvidenceLinks } from '../components/rows'
 import { TechStrip } from '../components/TechIcon'
@@ -16,26 +15,6 @@ import type { Retro, Trouble } from '../data/projects'
 import { rich } from '../lib/rich'
 
 type Project = typeof project1 | typeof project2
-
-/** 커버 하단 헤어라인 링크 (GITHUB · 회고 …) */
-function CoverLinks({ links }: { links: { label: string; url: string }[] }) {
-  return (
-    <div className="pf-coverlinks">
-      {links.map((l) => (
-        <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer">{l.label} &#8599;</a>
-      ))}
-    </div>
-  )
-}
-
-/** 커버 한 줄 요약 — "내가 한 일"이 커버에서 바로 보이게 */
-function CoverLead({ lead }: { lead: { before: string; strong: string; after: string } }) {
-  return (
-    <p className="pf-cover__lead">
-      {lead.before}<b>{lead.strong}</b>{lead.after}
-    </p>
-  )
-}
 
 /** 작은 화면에서는 카메라 확대를 쓰지 않는다 (확대하면 오히려 잘림) */
 function useIsNarrow() {
@@ -197,8 +176,7 @@ function ProjectDeep({ p, num, variant, next, diagrams }: DeepProps) {
           <DetailTabs
             overline="DEEP DIVE"
             tabs={[
-              /* 프로젝트마다 같은 순서: 개요 → 전체 그림 → 내가 한 일 → 왜 → 흐름 → 문제 해결 → 회고 */
-              { id: 'overview', label: '개요', content: <TextTab><DtRows items={p.overview} /></TextTab> },
+              /* 개요는 표지에서 끝냄. 같은 순서: 전체 그림 → 내가 한 일 → 왜 → 흐름 → 문제 해결 → 회고 */
               { id: 'arch', label: '아키텍처', content: <DiagramTab note={diagrams.notes[0]}>{diagrams.arch}</DiagramTab> },
               {
                 id: 'roles',
@@ -223,32 +201,68 @@ function ProjectDeep({ p, num, variant, next, diagrams }: DeepProps) {
   )
 }
 
+/* ── 프로젝트 표지: 왼쪽 "무엇인가" · 오른쪽 "배경/문제 → 내가 한 일 → 결과" ── */
+
+function ProjectCover({ p, variant }: { p: Project; variant?: 'alt' }) {
+  const c = p.cover
+  const kr = 'titleKr' in p && p.titleKr
+  return (
+    <Cover id={p.coverId} nav={p.id} page={p.coverPage} num={p.coverPage} variant={variant} bg={p.bg} next={`dm-${p.id}`} wide>
+      <div className="pc">
+        <div className="pc__info">
+          <Reveal className="pf-overline">{c.kicker}</Reveal>
+          <h2 className={`pc__title${kr ? ' pc__title--kr' : ''}`}>{p.title}</h2>
+          <Reveal delay={0.08}>
+            <p className="pc__catch">{c.catch}</p>
+          </Reveal>
+          <Reveal delay={0.14}>
+            <dl className="pc__facts">
+              {c.facts.map((f) => (
+                <div key={f.k}><dt>{f.k}</dt><dd>{f.v}</dd></div>
+              ))}
+              <div><dt>스택</dt><dd><TechStrip keys={p.stack} compact /></dd></div>
+            </dl>
+          </Reveal>
+          <Reveal delay={0.2}>
+            <nav className="pf-herolinks pc__links" aria-label={`${p.title} 링크`}>
+              {p.links.map((l) => (
+                <a key={l.url} className="pf-herolinks__item" href={l.url} target="_blank" rel="noopener noreferrer">
+                  <span className="pf-herolinks__icon" aria-hidden>{l.label === 'GITHUB' ? <FaGithub /> : <FaPenNib />}</span>
+                  <span className="pf-herolinks__txt"><b>{l.label}</b><span>{l.text}</span></span>
+                  <FaArrowUpRightFromSquare className="pf-herolinks__go" aria-hidden />
+                </a>
+              ))}
+            </nav>
+          </Reveal>
+        </div>
+
+        <div className="pc__story">
+          {c.story.map((s, i) => (
+            <Reveal key={s.label} className="pc__step" delay={0.12 + i * 0.08}>
+              <span className="pc__label"><i>{String(i + 1).padStart(2, '0')}</i>{s.label}</span>
+              <h3>{s.head}</h3>
+              <p>{s.body}</p>
+            </Reveal>
+          ))}
+          <Reveal className={`pc__step pc__step--result${c.result.award ? ' pc__step--award' : ''}`} delay={0.3}>
+            <span className="pc__label"><i>03</i>결과{c.result.award && <em>🏆 {c.result.award}</em>}</span>
+            <div className="pc__nums">
+              {c.result.numbers.map((n) => (
+                <div key={n.label}><b>{n.value}</b><span>{n.label}</span></div>
+              ))}
+            </div>
+            <p>{c.result.note}</p>
+          </Reveal>
+        </div>
+      </div>
+    </Cover>
+  )
+}
+
 /* ── PROJECT 01 · SSABREE TIME ───────────────────────── */
 
 export function Project1Cover() {
-  const p = project1
-  return (
-    <Cover id={p.coverId} nav={p.id} page={p.coverPage} num={p.coverPage} bg={p.bg} next={`dm-${p.id}`}>
-      <Reveal className="pf-overline">{p.overline}</Reveal>
-      <DisplayTitle text={p.title} />
-      <Reveal className="pf-cover__sub" delay={0.1}>
-        <p>{p.sub}</p>
-      </Reveal>
-      <Reveal className="pf-cover__desc" delay={0.14}>
-        <CoverLead lead={p.lead} />
-        <p>{p.meta}</p>
-      </Reveal>
-      <Reveal delay={0.2}>
-        <TechStrip keys={p.stack} compact />
-      </Reveal>
-      <Reveal delay={0.24}>
-        <Vitals items={p.vitals} />
-      </Reveal>
-      <Reveal delay={0.3}>
-        <CoverLinks links={p.links} />
-      </Reveal>
-    </Cover>
-  )
+  return <ProjectCover p={project1} />
 }
 
 export function Project1Deep() {
@@ -274,40 +288,7 @@ export function Project1Deep() {
 /* ── PROJECT 02 · 번역의 민족 ───────────────────────── */
 
 export function Project2Cover() {
-  const p = project2
-  return (
-    <Cover id={p.coverId} nav={p.id} page={p.coverPage} num={p.coverPage} variant="alt" bg={p.bg} next={`dm-${p.id}`}>
-      <Reveal className="pf-overline">{p.overline}</Reveal>
-      <DisplayTitle text={p.title} kr />
-      <Reveal className="pf-award" delay={0.08}>
-        <p>
-          <span className="pf-award__medal" aria-hidden>🏆</span>
-          <span className="pf-award__main">
-            <b>자율프로젝트 우수상 1위</b><i>본선 11팀</i>
-            <em>·</em>
-            <b>전시발표회 우수상 3위</b><i>전국 117팀</i>
-          </span>
-          <span className="pf-award__by">삼성청년SW·AI아카데미 · 2026</span>
-        </p>
-      </Reveal>
-      <Reveal className="pf-cover__sub" delay={0.12}>
-        <p>{p.sub}</p>
-      </Reveal>
-      <Reveal className="pf-cover__desc" delay={0.14}>
-        <CoverLead lead={p.lead} />
-        <p>{p.meta}</p>
-      </Reveal>
-      <Reveal delay={0.2}>
-        <TechStrip keys={p.stack} compact />
-      </Reveal>
-      <Reveal delay={0.24}>
-        <Vitals items={p.vitals} />
-      </Reveal>
-      <Reveal delay={0.3}>
-        <CoverLinks links={p.links} />
-      </Reveal>
-    </Cover>
-  )
+  return <ProjectCover p={project2} variant="alt" />
 }
 
 export function Project2Deep() {

@@ -13,14 +13,6 @@ export const profile = {
   resumeUrl: '' as string,
 }
 
-export interface Vital {
-  /** 숫자면 카운트업, 문자열이면 그대로 표시 */
-  value: number | string
-  prefix?: string
-  suffix?: string
-  label: string
-}
-
 export interface Strength {
   title: string
   proof: string

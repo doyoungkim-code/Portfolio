@@ -36,6 +36,24 @@ export interface Shot {
   alt: string
 }
 
+/** 프로젝트 표지 — 왼쪽: 무엇인가(한 줄 + 정보표), 오른쪽: 이야기 3단(배경/문제 → 내가 한 일 → 결과) */
+export interface CoverStory {
+  label: string
+  head: string
+  body: string
+}
+export interface CoverNumber {
+  value: string
+  label: string
+}
+export interface ProjectCoverData {
+  kicker: string
+  catch: string
+  facts: { k: string; v: string }[]
+  story: [CoverStory, CoverStory]
+  result: { numbers: CoverNumber[]; note: string; award?: string }
+}
+
 /** 회고 — 배움 몇 줄 + 마지막에 굵게 쓰는 교훈 한 문장 (레퍼런스 노트 형식) */
 export interface Retro {
   lines: string[]
@@ -50,10 +68,37 @@ export const project1 = {
   coverPage: '04',
   demoPage: '05',
   device: 'phone' as const,
-  overline: 'PROJECT 01 — SHIPPED, OPERATED, 150+ USERS',
   title: 'SSABREE TIME',
-  sub: 'SSAFY 교육생 전용 폐쇄형 커뮤니티 + 팀 매칭 서비스 — 출시 후 150명 이상이 실제로 사용했습니다.',
-  meta: '2026.01 – 2026.02 (6주) · 6인 · Backend 2명 중 1명 (인증 · 게시판 · 실시간 채팅 · 팀 매칭 · 푸시)',
+  cover: {
+    kicker: 'PROJECT 01',
+    catch: 'SSAFY 교육생만 쓰는 커뮤니티 · 팀 매칭 앱',
+    facts: [
+      { k: '기간', v: '2026.01.06 – 02.09 · 6주' },
+      { k: '팀', v: '6인 · Backend 2명 중 1명' },
+      { k: '담당', v: '인증 · 게시판 · 실시간 채팅 · 팀 매칭 · 푸시 API' },
+      { k: '기여', v: '커밋 158 / 팀 전체 761' },
+    ],
+    story: [
+      {
+        label: '배경',
+        head: '교육생만 들어오는 공간',
+        body: '에브리타임처럼 쓰되 SSAFY 교육생만 가입하는 폐쇄형 커뮤니티. 가입 자격은 Mattermost 본인 인증으로 보증.',
+      },
+      {
+        label: '내가 한 일',
+        head: '가입부터 채팅 · 매칭까지 백엔드 구현',
+        body: 'JWT 이중 토큰 · 본인 인증, 게시판, STOMP 실시간 채팅, 팀 매칭 생명주기, FCM 푸시를 구현. ERD는 공동 설계.',
+      },
+    ],
+    result: {
+      numbers: [
+        { value: '150+', label: '누적 실사용자' },
+        { value: '2', label: '스토어 출시' },
+        { value: '5개월', label: '운영 (팀)' },
+      ],
+      note: '원스토어 · 앱스토어 출시 1주 만에 100명+. 팀이 AWS EC2에 배포해 수료(2026.06)까지 운영.',
+    },
+  } as ProjectCoverData,
   stack: ['java', 'spring', 'postgres', 'redis'] as TechKey[],
   repoUrl: 'https://github.com/doyoungkim-code/SSABREE_TIME',
   demo: {
@@ -87,33 +132,15 @@ export const project1 = {
   },
   /* 사진이 오기 전까지는 데모 캡처(npm run capture)가 이 파일명으로 생성된다 */
   bg: { src: 'images/ssabree-1.jpg', blur: true },
-  vitals: [
-    { value: '150+', label: '누적 실사용자' },
-    { value: '2', label: '스토어 출시 · 원스토어 & 앱스토어' },
-    { value: '158', label: '본인 커밋 (팀 761)' },
-    { value: '~5개월', label: '실서비스 운영(팀) · 2026.02 – 06' },
-  ],
   links: [
-    { label: 'GITHUB', url: 'https://github.com/doyoungkim-code/SSABREE_TIME' },
-    { label: '회고', url: 'https://dyomyo.tistory.com/118' },
+    { label: 'GITHUB', text: 'SSABREE_TIME', url: 'https://github.com/doyoungkim-code/SSABREE_TIME' },
+    { label: 'BLOG', text: '프로젝트 회고', url: 'https://dyomyo.tistory.com/118' },
   ],
-  lead: {
-    before: '에브리타임을 벤치마킹해 기획하고, ',
-    strong: '원스토어 · 앱스토어에 실제 출시해 150명 이상의 유저',
-    after: '가 사용했습니다. 팀이 AWS EC2에 배포해 SSAFY 수료(2026.06)까지 운영했습니다.',
-  },
   shots: [
     { src: 'images/ssabree-1.jpg', alt: 'SSABREE TIME 모바일 화면 1' },
     { src: 'images/ssabree-2.jpg', alt: 'SSABREE TIME 모바일 화면 2' },
   ] as Shot[],
   retroUrl: 'https://dyomyo.tistory.com/118',
-  overview: [
-    { no: '—', title: '서비스', desc: '**SSAFY 교육생 전용** 폐쇄형 커뮤니티 + 팀 · 스터디 매칭 앱. 에브리타임을 벤치마킹해 기획.' },
-    { no: '—', title: '핵심 요구', desc: '교육생만 가입해야 하는 커뮤니티 — **Mattermost 본인 인증**으로 가입 자격을 보증.' },
-    { no: '—', title: '기간 · 팀', desc: '2026.01.06 – 02.09 (6주) · 6인 · **Backend 2명 중 1명**.' },
-    { no: '—', title: '결과', desc: '원스토어 · 앱스토어 출시, **출시 1주 내 100명+ · 누적 150명+** 사용. 팀이 AWS EC2에 배포해 SSAFY 수료(2026.06)까지 운영.' },
-    { no: '—', title: '기여', desc: '본인 커밋 **158** (팀 전체 761).' },
-  ] as RowItem[],
   roles: [
     { no: '01', title: '인증/인가', desc: '**JWT Access(30분) + Refresh(1년)** 이중 토큰, Spring Security 필터 체인. 교육생 명단 대조 후 Mattermost DM으로 6자리 코드를 보내 **Redis에 3분 TTL**로 저장, 확인되면 30분짜리 인증 완료 표시가 있을 때만 가입.', evidence: [{ label: '인증 코드', url: `${SSABREE_SRC}/auth/service/MattermostAuthService.java#L83` }, { label: '가입 전 확인', url: `${SSABREE_SRC}/member/service/MemberService.java#L130` }] },
     { no: '02', title: '게시판 · 검색', desc: 'CRUD · 좋아요 · 스크랩 · 투표, **커서 기반 페이지네이션**, 인기 검색어(검색 기록 집계).' },
@@ -180,11 +207,39 @@ export const project2 = {
   coverPage: '06',
   demoPage: '07',
   device: 'monitor' as const,
-  overline: 'PROJECT 02 — CORPORATE-LINKED · NATIONAL TOP 3',
   title: '번역의 민족',
   titleKr: true,
-  sub: '강의실의 한국어를 목표 2초 이내에 영어 음성 · 자막으로 — 서버 없이 노트북 한 대에서 도는 온디바이스 AI 번역.',
-  meta: '2026.04 – 2026.06 (8주) · 6인 · 팀장 (요구사항 · 일정) · 배포 (3단계 패키징 · 설치 플로우) · FastAPI 일부 · SSAFY 자율 프로젝트(기업연계)',
+  cover: {
+    kicker: 'PROJECT 02 · 기업연계',
+    catch: '강의를 2초 안에 영어 자막 · 음성으로 — 노트북 한 대에서 도는 AI 번역',
+    facts: [
+      { k: '기간', v: '2026.04.06 – 06.02 · 8주' },
+      { k: '팀', v: '6인 · 팀장' },
+      { k: '담당', v: '요구사항 · 일정 관리, 설치 파일 배포, FastAPI 일부' },
+      { k: '기여', v: '커밋 132' },
+    ],
+    story: [
+      {
+        label: '문제',
+        head: '2초 목표는 그대로, 서버는 사라짐',
+        body: '기업 목표는 발화 후 2초 이내 번역. 그런데 명세가 전제한 고사양 서버 지원이 무산됨.',
+      },
+      {
+        label: '내가 한 일',
+        head: '실행 결과로 방향을 정하고, 설치까지 책임',
+        body: '팀장으로서 노트북에서 직접 돌려 보고 정하자고 제안 → 3주 검증 끝에 온디바이스로 전환. AI 모델이 든 앱을 관리자 권한 없는 강의실 PC에도 설치되게 패키징.',
+      },
+    ],
+    result: {
+      numbers: [
+        { value: '1위', label: '본선 · 11팀' },
+        { value: '3위', label: '전국 전시발표회 · 117팀' },
+        { value: '2초', label: '목표 지연 유지' },
+      ],
+      note: '시연에서 발화 뒤 2초 안에 자막 · 음성 확인.',
+      award: '삼성청년SW·AI아카데미 · 2026',
+    },
+  } as ProjectCoverData,
   stack: ['python', 'fastapi', 'electron'] as TechKey[],
   repoUrl: 'https://github.com/doyoungkim-code/Bunmin',
   demo: {
@@ -213,29 +268,11 @@ export const project2 = {
   },
   /* 사진(award.jpg 등)이 오면 여기서 교체. 그 전까지는 데모 캡처(npm run capture) */
   bg: { src: 'images/translate-1.png', blur: true },
-  vitals: [
-    { value: 'TOP 3', label: '전국 전시발표회 · 117팀' },
-    { value: '1위', label: '본선 자율 프로젝트 · 11팀' },
-    { value: '132', label: '본인 커밋' },
-    { value: '2~3GB', label: '설치 파일 · 첫 실행 포함 합계 약 17GB' },
-  ],
-  links: [{ label: 'GITHUB', url: 'https://github.com/doyoungkim-code/Bunmin' }],
-  lead: {
-    before: '팀장으로서 요구사항 명세와 일정을 관리하며 6인 팀을 이끌고, ',
-    strong: '합계 약 17GB의 AI 모델이 필요한 데스크톱 앱을 "비개발자가 설치할 수 있는 물건"으로 만드는 일',
-    after: '을 맡았습니다. Python 실행 환경과 AI 모델 여러 개를 따로 설치해야 하던 구조를 설치 파일(2~3GB)과 첫 실행 모델 설치로 묶었습니다.',
-  },
+  links: [{ label: 'GITHUB', text: 'Bunmin', url: 'https://github.com/doyoungkim-code/Bunmin' }],
   shots: [
     { src: 'images/translate-1.png', alt: '번역의 민족 화면 1' },
     { src: 'images/translate-2.png', alt: '번역의 민족 화면 2' },
   ] as Shot[],
-  overview: [
-    { no: '—', title: '서비스', desc: '강의실의 한국어 강의를 **영어 자막 · 음성으로 실시간 번역**하는 데스크톱 앱. SSAFY 자율 프로젝트(기업연계).' },
-    { no: '—', title: '핵심 요구', desc: '기업 목표는 **발화 후 2초 이내 번역**. 명세가 전제한 고사양 서버 지원이 무산되어 **노트북 한 대에서 모든 AI를 처리하는 온디바이스**로 전환.' },
-    { no: '—', title: '기간 · 팀', desc: '2026.04.06 – 06.02 (8주) · 6인 · **팀장** · 배포 · FastAPI(일부).' },
-    { no: '—', title: '결과', desc: '**본선 자율 프로젝트 1위(11팀) · 전국 전시발표회 3위(117팀)**.' },
-    { no: '—', title: '기여', desc: '본인 커밋 **132**.' },
-  ] as RowItem[],
   roles: [
     { no: '01', title: 'Electron 배포 파이프라인', desc: '**PyInstaller → electron-builder → Inno Setup** 3단계 패키징. 강의실 PC를 고려한 **관리자 권한 없는 per-user 설치**, 디스크 용량 사전 체크. 설치 파일 제작에 Claude Code를 쓰고, 결과는 테스트로 확인.' },
     { no: '02', title: '설치 · 모델 다운로드 플로우', desc: '대용량 AI 모델의 다운로드 · 설치 과정을 **비개발자도 통과할 수 있는 사용자 플로우**로 설계 · 구현.' },
