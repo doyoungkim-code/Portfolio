@@ -48,32 +48,39 @@
 - "왜 offset이 아니라 커서인가?" → 모바일 무한 스크롤 특성상 깊은 페이지 접근이 잦고, 실시간으로 글이 추가되는 커뮤니티라 offset의 중복 노출 문제가 실제 UX 문제가 된다. 커서는 인덱스를 타고 시작점으로 바로 점프하므로 일정한 성능.
 - "단점은?" → 임의 페이지(예: 37페이지로 점프) 이동이 어렵다. 무한 스크롤 UI라 문제가 되지 않았다.
 
-### 5. HOT 게시판 — Redis 3분 TTL 캐시
+### 5. 회원가입 본인 인증 — Redis TTL
 
-**개념** — 좋아요·조회수 집계로 "지금 뜨는 글"을 뽑는 쿼리는 무겁다. 결과가 초 단위로 정확할 필요가 없으므로, 계산 결과를 Redis에 TTL과 함께 저장하고 만료 전까지 재사용한다.
+> 2026-12-05 저장소 코드(@67bdd1e) 기준으로 교체. 이전의 "HOT 게시판 Redis 3분 TTL 캐시"는 코드에서 확인되지 않아(`PostService.findHotPostsPaged`에 "Redis 캐시 비활성화 - DB 직접 조회" 주석) 사이트에서 뺐다. HOT 캐시를 물으면 "시도했지만 최종 코드는 DB 직접 조회"라고 사실대로 답한다.
 
-**우리 구현** — HOT 게시판 목록을 Redis에 3분 TTL로 캐시. 캐시 히트면 DB를 건드리지 않고, 미스면 집계 쿼리 후 다시 캐시(look-aside 패턴).
+**개념** — TTL(Time To Live)을 건 키는 시간이 지나면 Redis가 스스로 지운다. 잠깐만 유효한 값(인증 코드 등)을 두기 좋다.
 
-**예상 질문**
-- "왜 3분인가?" → '실시간처럼 느껴지는 신선도'와 'DB 집계 부하'의 트레이드오프. HOT 순위가 3분 안에 급변하는 일은 드물어 체감 차이가 없다.
-- "캐시 스탬피드(만료 순간 요청 몰림)는?" → 트래픽 규모상 문제가 없었지만, 커지면 락으로 1개 요청만 재계산하거나 TTL 지터, 백그라운드 갱신으로 완화할 수 있다.
-
-### 6. 인기 검색어 — Redis Sorted Set
-
-**개념** — Sorted Set(ZSET)은 멤버마다 score를 가진 정렬 집합. `ZINCRBY`로 검색어 점수를 올리고 `ZREVRANGE`로 상위 N개를 뽑으면 그대로 실시간 랭킹이 된다. 삽입/갱신이 O(log N).
-
-**우리 구현** — 검색 발생 시 해당 키워드를 `ZINCRBY`, 인기 검색어 조회는 상위 N개 `ZREVRANGE`.
+**우리 구현** (`MattermostAuthService`, `MemberService.signUp`)
+1. 기수 · 이름 · Mattermost ID를 교육생 명단과 대조 → `SecureRandom`으로 6자리 코드 생성
+2. 기수별 웹훅으로 본인에게 DM 발송, **발송이 성공해야** `AUTH:{ID}`에 코드를 TTL 3분으로 저장
+3. 입력 코드가 일치하면 `AUTH`를 지우고(재사용 방지) `VERIFIED:{ID}`를 TTL 30분으로 저장
+4. `signUp` · 비밀번호 재설정은 `VERIFIED`가 있을 때만 진행. 재설정 후에는 `VERIFIED`도 삭제
 
 **예상 질문**
-- "오래된 검색어가 계속 남지 않나?" → 시간 윈도우(예: 시간대별 키를 만들고 만료)나 주기적 리셋으로 최신성 유지. (실제 어떤 방식을 썼는지 본인 확인 필요)
-- "왜 DB 집계가 아니라 Redis인가?" → 검색마다 DB write가 생기는 걸 피하고, 메모리 기반 O(log N) 연산으로 랭킹 조회가 즉시 끝난다.
+- "왜 DB가 아니라 Redis인가?" → 만료 시각 컬럼이나 정리 배치 없이 TTL로 만료를 맡길 수 있다. 값이 몇 분만 의미 있고 잃어도 다시 발급하면 되는 데이터라 메모리 저장소가 맞다.
+- "코드 6자리를 무차별 대입하면?" → `MattermostAuthService`에는 시도 횟수 제한이 없다(컨트롤러 · 필터 쪽은 본인 확인 필요). 3분 TTL이 시도 가능 시간을 줄이지만, 개선한다면 `ATTEMPT:{ID}` 카운터로 n회 실패 시 코드 폐기를 넣겠다고 답한다.
+- "`sendAuthMessage`가 `@Async`인데 예외는?" → 비동기라 명단 불일치 · 발송 실패 예외가 클라이언트 응답으로 돌아가지 않는다. 개선 과제로 인지하고 있다고 답한다.
+
+### 6. 인기 검색어 — 검색 기록 DB 집계
+
+> 이전의 "Redis Sorted Set"은 호출 이력이 없어 사이트에서 뺐다. 실제 구현은 `SearchHistoryRepository.findPopularKeywords`(검색 기록 집계).
+
+**우리 구현** — 검색할 때 검색 기록을 DB에 쌓고, 인기 검색어는 그 기록을 집계해 상위 키워드를 조회한다.
+
+**예상 질문**
+- "트래픽이 커지면?" → 검색마다 쓰기와 매번 집계가 부담이 된다. 그때는 Redis Sorted Set(`ZINCRBY` · `ZREVRANGE`, O(log N))으로 바꾸거나 집계 결과를 캐시하는 방법이 있다고 답한다.
 
 ### 7. 실시간 채팅 — WebSocket STOMP
 
-**개념** — WebSocket은 한 번의 핸드셰이크로 양방향 연결을 유지하는 프로토콜. 다만 원시 WebSocket에는 "어느 방에 보낼지" 같은 규약이 없어서, 그 위에 **STOMP**(구독/발행 메시징 프로토콜)를 얹는다. 클라이언트는 `/topic/room.{id}`를 구독(subscribe)하고, 서버는 그 토픽으로 발행(publish)하면 구독자 전원에게 전달된다.
+**개념** — WebSocket은 한 번의 핸드셰이크로 양방향 연결을 유지하는 프로토콜. 다만 원시 WebSocket에는 "어느 방에 보낼지" 같은 규약이 없어서, 그 위에 **STOMP**(구독/발행 메시징 프로토콜)를 얹는다. 클라이언트가 토픽을 구독(subscribe)하고, 서버가 그 토픽으로 발행(publish)하면 구독자에게 전달된다.
 
-**우리 구현**
-- Spring의 `@EnableWebSocketMessageBroker` + STOMP 엔드포인트, 방별 토픽 라우팅.
+**우리 구현** (2026-12-05 저장소 코드 @67bdd1e 기준)
+- Spring의 `@EnableWebSocketMessageBroker` + SimpleBroker(`/topic`, `/queue`), 엔드포인트 `/ws-stomp`.
+- **전송은 REST, 수신은 STOMP**: `POST /api/chat/rooms/{roomId}/messages`로 받아 방 참여 · 나간 사용자 여부를 검증하고 저장한 뒤, 멤버마다 `/topic/user/{memberId}/chat/{roomId}`로 따로 보낸다. 멤버별로 보내기 때문에 `isMine`(내 메시지 여부)을 서버가 계산해 담을 수 있다. 채팅방 목록 갱신은 `/topic/user/{memberId}/chat-list`, 상대에게는 FCM 알림도 보낸다.
 - **핸들러 레벨 JWT 검증**: WebSocket은 연결 후 HTTP 헤더 개념이 없어, STOMP CONNECT 프레임의 헤더로 JWT를 받아 `ChannelInterceptor`에서 검증했다.
 - **Nginx WebSocket 프록시 (팀원 담당)**: Nginx는 기본적으로 Upgrade 헤더를 전달하지 않으므로 `proxy_set_header Upgrade $http_upgrade; proxy_set_header Connection "upgrade";` 설정이 필요하다. 이 설정은 인프라를 맡은 팀원이 했다 — 개념은 설명할 수 있되 본인이 했다고 말하지 않는다.
 - SockJS 폴백으로 WebSocket 미지원 환경 대응.
@@ -207,7 +214,7 @@
 - [ ] Access/Refresh를 나누는 이유와 만료 시 재발급 흐름
 - [ ] Security 필터 체인에서 JWT가 검증되는 위치
 - [ ] 커서 페이지네이션이 offset보다 나은 이유 2가지
-- [ ] HOT 게시판 캐시의 look-aside 흐름과 TTL 트레이드오프
+- [ ] 회원가입 인증 흐름(AUTH 3분 → VERIFIED 30분)과 TTL을 쓴 이유, 무차별 대입 대응
 - [ ] ZINCRBY / ZREVRANGE로 랭킹이 만들어지는 과정
 - [ ] STOMP의 구독/발행 모델과 CONNECT 프레임 JWT 검증 이유
 - [ ] 탈퇴를 완전 삭제로 바꾼 이유와 FK 오류를 푼 재설계(작성자 비우기 · 리더 null)

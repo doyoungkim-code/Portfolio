@@ -5,13 +5,19 @@
 
 ---
 
-## 근거 확인 대기 (2026-11-03)
+## 근거 없는 주장 정리 (2026-11-03 확인 → 2026-12-05 사이트에서 제거)
 
-아래 설명은 받아 둔 SSABREE_TIME 저장소(모든 브랜치)에서 확인되지 않았다. 다른 저장소의 근거를 확인할 때까지 문구를 고치거나 새 위치에 노출하지 않는다.
+아래 설명은 SSABREE_TIME 저장소(모든 브랜치)에서 확인되지 않아, 2026-12-05 사용자 결정으로 사이트에서 빼고 코드 기준으로 바꿨다. 아래 §3 · §4의 해당 줄은 기록용으로 남긴 옛 문구다.
 
-- HOT 게시판 Redis 3분 TTL 캐시 — `PostService.findHotPostsPaged`에 "Redis 캐시 비활성화 - DB 직접 조회" 주석
-- 인기 검색어 Redis Sorted Set — 호출 이력 없음, `SearchHistoryRepository.findPopularKeywords` 사용
-- 대댓글 재귀 CTE — `WITH RECURSIVE` 검색 결과 없음
+- HOT 게시판 Redis 3분 TTL 캐시 — `PostService.findHotPostsPaged`에 "Redis 캐시 비활성화 - DB 직접 조회" 주석 → **제거**
+- 인기 검색어 Redis Sorted Set — 호출 이력 없음, `SearchHistoryRepository.findPopularKeywords` 사용 → **"검색 기록 집계"로 수정**
+- 대댓글 재귀 CTE — `WITH RECURSIVE` 검색 결과 없음 → **제거**
+- Redis 용도는 코드로 확인한 **회원가입 인증 코드 TTL**(`AUTH:` 3분 → `VERIFIED:` 30분, `MattermostAuthService` · `MemberService.signUp`)로 교체
+- 채팅 경로 정정: 전송은 REST `POST /api/chat/rooms/{roomId}/messages`, 수신은 멤버별 토픽 `/topic/user/{memberId}/chat/{roomId}` (`/topic/room.{id}`는 틀린 표기)
+
+### 확인 필요: 번역의 민족 설치 용량
+
+사이트는 사용자 정정(2026-10-28)대로 "설치 파일 2~3GB + 첫 실행 13~14GB, 합계 약 17GB"를 쓴다. 그런데 Bunmin 저장소 `installer.iss`에는 "본체 ~3.5GB(Whisper/NLLB 동봉), 첫 실행 VLM ~16GB"로, 설치 문서에는 "HF 모델 캐시 ~14GB+"로 적혀 있다. 실제 파일 크기로 한 번 더 확인할 것.
 
 Skills 표기 기준: AWS·Nginx·Docker는 "팀 환경에서 사용". React·Vue·MySQL·HTML·JS는 연결되는 프로젝트 근거가 없어 사이트에서 제외.
 
