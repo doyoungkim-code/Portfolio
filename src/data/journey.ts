@@ -47,4 +47,3 @@ export const journeyCerts: Cert[] = [
   { name: '정보처리기사', en: '', issuer: '한국산업인력공단', date: '2026.06.12', kind: '국가기술자격' },
 ]
 
-export const journeyMeta = 'SSAFY 14기 수료 · 2026.06'

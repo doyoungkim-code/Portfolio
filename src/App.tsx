@@ -39,7 +39,7 @@ export default function App() {
           </Suspense>
         )}
         <Chrome />
-        <SideNav active={nav} />
+        <SideNav active={nav} id={id} />
         <main>
           <About />
           <Journey />

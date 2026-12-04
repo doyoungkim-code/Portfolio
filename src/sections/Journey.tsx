@@ -6,7 +6,7 @@ import { DisplayTitle } from '../components/DisplayTitle'
 import { Reveal } from '../components/Reveal'
 import { Diagram } from '../components/diagrams/primitives'
 import { IsoBox } from '../components/diagrams/iso'
-import { journeyCerts, journeyEnd, journeyMeta, journeyRows } from '../data/journey'
+import { journeyCerts, journeyEnd, journeyRows } from '../data/journey'
 import { asset } from '../lib/asset'
 
 /* 여정 3단계 — 왼쪽→오른쪽으로 높아지는 아이소메트릭 큐브 + 기관 공식 로고(public/images/logos) */
@@ -129,10 +129,6 @@ export function Journey() {
             ))}
           </ul>
         </div>
-
-        <Reveal className="pf-jn__meta" delay={0.5}>
-          <p>{journeyMeta}</p>
-        </Reveal>
       </div>
     </Cover>
   )

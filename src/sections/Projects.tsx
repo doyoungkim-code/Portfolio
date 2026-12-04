@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 import type { ReactNode } from 'react'
-import { FaArrowUpRightFromSquare, FaGithub, FaPenNib } from 'react-icons/fa6'
+import { FaArrowRight, FaArrowUpRightFromSquare, FaCircleCheck, FaGithub, FaLightbulb, FaMagnifyingGlass, FaPenNib, FaScrewdriverWrench, FaTriangleExclamation } from 'react-icons/fa6'
 import { Cover } from '../components/Cover'
 import { Reveal } from '../components/Reveal'
 import { EvidenceLinks } from '../components/rows'
@@ -12,6 +12,8 @@ import { IsoLegendCube } from '../components/diagrams/iso'
 import { project1, project2 } from '../data/projects'
 import type { RowItem, Trouble } from '../data/projects'
 import { rich } from '../lib/rich'
+import { CHAPTERS } from '../lib/pages'
+import type { Chapter } from '../lib/pages'
 
 type Project = typeof project1 | typeof project2
 type Variant = 'alt' | undefined
@@ -22,7 +24,6 @@ function stepIndexOf(text: string): number {
   return code >= 0x2460 && code <= 0x2473 ? code - 0x2460 : -1
 }
 
-const projectNo = (p: Project) => p.cover.kicker.split(' · ')[0]
 
 /* ── 프로젝트 표지: 왼쪽 정보 · 오른쪽 데모 ───────────────────────── */
 
@@ -104,47 +105,31 @@ function ProjectCover({ p, variant }: { p: Project; variant?: Variant }) {
 
 /* ── 슬라이드 공통 셸: 머리(프로젝트 · 장 제목 · 목차) + 본문 ─────────── */
 
-const CHAPTERS = [
-  { key: 'intro', label: '개요' },
-  { key: 'arch', label: '아키텍처' },
-  { key: 'roles', label: '역할 · 구현' },
-  { key: 'tech', label: '기술 선정' },
-  { key: 'flow', label: '흐름' },
-  { key: 'psr', label: '트러블슈팅' },
-  { key: 'retro', label: '회고' },
-] as const
-type Chapter = (typeof CHAPTERS)[number]['key']
-
-const chapterHref = (p: Project, key: Chapter) => `#sl-${p.id}-${key === 'psr' ? 'psr1' : key}`
-
 interface SlideProps {
   p: Project
   slug: string
   chapter: Chapter
-  title: string
-  /** 제목 옆 보조 문구 (예: 트러블슈팅 건 제목) */
+  /** 핵심 문장 — 이 장이 말하려는 결론 한 줄 */
+  headline: string
+  /** 장 이름 옆 보조 표시 (예: 시퀀스, 1/3) */
   sub?: string
   variant?: Variant
   children: ReactNode
 }
 
-function Slide({ p, slug, chapter, title, sub, variant, children }: SlideProps) {
-  const no = CHAPTERS.findIndex((c) => c.key === chapter) + 1
+function Slide({ p, slug, chapter, headline, sub, variant, children }: SlideProps) {
+  const no = CHAPTERS.findIndex((c) => c.key === chapter)
   return (
     <Cover id={`sl-${p.id}-${slug}`} nav={p.id} variant={variant} demo>
-      <nav className="ps__toc" aria-label={`${p.title} 목차`}>
-        {CHAPTERS.map((c) => (
-          <a key={c.key} href={chapterHref(p, c.key)} className={c.key === chapter ? 'on' : undefined}>{c.label}</a>
-        ))}
-      </nav>
-      <div className="ps">
+      <div className={`ps ps--${chapter}`}>
         <header className="ps__head">
-          <h2 className="ps__title">
-            <i>{String(no).padStart(2, '0')}</i>
-            {title}
-            {sub && <span>{sub}</span>}
-          </h2>
-          <p className="ps__crumb">{projectNo(p)} · {p.title}</p>
+          <p className="ps__where">
+            <span className={'titleKr' in p && p.titleKr ? 'kr' : undefined}>{p.title}</span>
+            <i>{String(no + 1).padStart(2, '0')}</i>
+            {CHAPTERS[no].label}
+            {sub && <em>{sub}</em>}
+          </p>
+          <h2 className="ps__headline">{headline}</h2>
         </header>
         <div className="ps__body">{children}</div>
       </div>
@@ -156,6 +141,7 @@ function Slide({ p, slug, chapter, title, sub, variant, children }: SlideProps) 
 
 /** 다이어그램 옆 설명 칸 — 그림의 번호와 같은 순서로 읽는다 */
 export interface DiagramAside {
+  /** 슬라이드 핵심 문장으로 쓰인다 */
   lead: string
   groups: { head?: string; items: [string, string][] }[]
 }
@@ -170,7 +156,6 @@ function Diagram({ children, aside }: { children: ReactNode; aside: DiagramAside
         </p>
       </div>
       <aside className="ps-dg__aside">
-        <p className="ps-dg__lead">{aside.lead}</p>
         {aside.groups.map((g, gi) => (
           <div className="ps-dg__group" key={g.head ?? gi}>
             {g.head && <h3>{g.head}</h3>}
@@ -201,26 +186,49 @@ function Cards({ items, cols }: { items: RowItem[]; cols: 2 | 3 }) {
   )
 }
 
-/** 트러블슈팅 한 건 — 왼쪽 상황(문제 · 원인 · 고려), 오른쪽 대응(판단 · 해결 · 결과 · 배움) */
+/** 트러블슈팅 한 건 — 위: 문제 → 원인 → 해결을 화살표로 잇고, 아래: 결과를 크게, 마지막에 배운 점 */
 function TroubleBody({ t }: { t: Trouble }) {
-  const cell = (kind: string, label: string, text?: string) =>
-    text ? (
-      <div className={`psr__cell psr__cell--${kind}`} key={kind}><b>{label}</b><p>{rich(text)}</p></div>
-    ) : null
+  /* 원인이 없으면 '고려한 것'이 그 자리에, 둘 다 있으면 고려한 것은 해결 칸 위에 붙인다 */
+  const second = t.cause ? { label: '원인', text: t.cause } : t.options ? { label: '고려한 것', text: t.options } : null
+  const considered = t.cause && t.options ? t.options : null
+  const steps = [
+    { kind: 'p', label: '문제', icon: <FaTriangleExclamation />, body: <p>{rich(t.problem)}</p> },
+    second && { kind: 'c', label: second.label, icon: <FaMagnifyingGlass />, body: <p>{rich(second.text)}</p> },
+    {
+      kind: 's',
+      label: '해결',
+      icon: <FaScrewdriverWrench />,
+      body: (
+        <>
+          {considered && <p className="psf__note"><strong>고려한 것</strong>{rich(considered)}</p>}
+          {t.decision && <p>{rich(t.decision)}</p>}
+          {t.solution && <p>{rich(t.solution)}</p>}
+        </>
+      ),
+    },
+  ].filter(Boolean) as { kind: string; label: string; icon: ReactNode; body: ReactNode }[]
+
   return (
-    <div className="ps-psr">
-      <div className="ps-psr__col">
-        {cell('p', '문제', t.problem)}
-        {cell('c', '원인', t.cause)}
-        {cell('o', '고려한 것', t.options)}
+    <div className="psf">
+      <ol className={`psf__flow psf__flow--${steps.length}`}>
+        {steps.map((st, i) => (
+          <li key={st.kind} className={`psf__step psf__step--${st.kind}`}>
+            <span className="psf__tag"><i aria-hidden>{st.icon}</i>{st.label}</span>
+            <div className="psf__body">{st.body}</div>
+            {i < steps.length - 1 && <FaArrowRight className="psf__arrow" aria-hidden />}
+          </li>
+        ))}
+      </ol>
+      <div className="psf__result">
+        <span className="psf__tag"><i aria-hidden><FaCircleCheck /></i>결과</span>
+        <p>{rich(t.result)}</p>
       </div>
-      <div className="ps-psr__col">
-        {cell('d', '판단', t.decision)}
-        {cell('s', '해결', t.solution)}
-        {cell('r', '결과', t.result)}
-        {cell('l', '배운 점', t.learned)}
-        <EvidenceLinks items={t.evidence} />
-      </div>
+      {(t.learned || t.evidence?.length) && (
+        <div className="psf__learned">
+          {t.learned && <p><FaLightbulb aria-hidden /><strong>배운 점</strong><span>{rich(t.learned)}</span></p>}
+          <EvidenceLinks items={t.evidence} />
+        </div>
+      )}
     </div>
   )
 }
@@ -257,49 +265,62 @@ function IntroBody({ p }: { p: Project }) {
   )
 }
 
-function ProjectSlides({ p, variant, diagrams }: { p: Project; variant?: Variant; diagrams: DeepDiagrams }) {
+interface Headlines {
+  intro: string
+  roles: string
+  tech: string
+  retro: string
+}
+
+function ProjectSlides({ p, variant, diagrams, headlines }: { p: Project; variant?: Variant; diagrams: DeepDiagrams; headlines: Headlines }) {
   const s = { p, variant }
   const roleCols = p.roles.length % 3 === 0 && p.roles.length > 3 ? 3 : 2
   return (
     <>
-      <Slide {...s} slug="intro" chapter="intro" title="개요" sub={p.cover.catch}>
+      <Slide {...s} slug="intro" chapter="intro" headline={headlines.intro}>
         <IntroBody p={p} />
       </Slide>
 
-      <Slide {...s} slug="arch" chapter="arch" title="아키텍처">
+      <Slide {...s} slug="arch" chapter="arch" headline={diagrams.asides.arch.lead}>
         <Diagram aside={diagrams.asides.arch}>{diagrams.arch}</Diagram>
       </Slide>
 
-      <Slide {...s} slug="roles" chapter="roles" title="역할 · 구현">
+      <Slide {...s} slug="roles" chapter="roles" headline={headlines.roles}>
         <Cards items={p.roles} cols={roleCols} />
       </Slide>
 
-      <Slide {...s} slug="tech" chapter="tech" title="기술 선정">
-        <Cards items={p.tech} cols={3} />
-        <h3 className="ps-subhead">왜 이렇게 설계했나</h3>
-        <Cards items={p.why} cols={3} />
+      <Slide {...s} slug="tech" chapter="tech" headline={headlines.tech}>
+        <div className="ps-tech">
+          <Cards items={p.tech} cols={3} />
+          <section className="ps-why">
+            <h3 className="ps-subhead">설계 판단</h3>
+            <Cards items={p.why} cols={3} />
+          </section>
+        </div>
       </Slide>
 
-      <Slide {...s} slug="flow" chapter="flow" title="흐름" sub="데이터 플로우">
+      <Slide {...s} slug="flow" chapter="flow" sub="데이터 플로우" headline={diagrams.asides.flow.lead}>
         <Diagram aside={diagrams.asides.flow}>{diagrams.flow}</Diagram>
       </Slide>
 
-      <Slide {...s} slug="seq" chapter="flow" title="흐름" sub="시퀀스">
+      <Slide {...s} slug="seq" chapter="flow" sub="시퀀스" headline={diagrams.asides.seq.lead}>
         <Diagram aside={diagrams.asides.seq}>{diagrams.seq}</Diagram>
       </Slide>
 
       {p.troubles.map((t, i) => (
-        <Slide {...s} key={t.title} slug={`psr${i + 1}`} chapter="psr" title={`트러블슈팅 ${i + 1}/${p.troubles.length}`} sub={t.title}>
+        <Slide {...s} key={t.title} slug={`psr${i + 1}`} chapter="psr" sub={`${i + 1} / ${p.troubles.length}`} headline={t.title}>
           <TroubleBody t={t} />
         </Slide>
       ))}
 
-      <Slide {...s} slug="retro" chapter="retro" title="회고">
+      <Slide {...s} slug="retro" chapter="retro" headline={headlines.retro}>
         <div className="ps-retro">
-          <ul className="dt-retro">
-            {p.retro.lines.map((l) => <li key={l}>{rich(l)}</li>)}
-          </ul>
-          <p className="dt-lesson">{p.retro.lesson}</p>
+          <blockquote className="ps-retro__lesson">{p.retro.lesson}</blockquote>
+          <ol className="ps-retro__lines">
+            {p.retro.lines.map((l, i) => (
+              <li key={l}><i>{String(i + 1).padStart(2, '0')}</i><p>{rich(l)}</p></li>
+            ))}
+          </ol>
           {p.retro.link && <EvidenceLinks items={[p.retro.link]} />}
         </div>
       </Slide>
@@ -367,6 +388,12 @@ export function Project1() {
           seq: <SsabreeSeq />,
           asides: SSABREE_ASIDES,
         }}
+        headlines={{
+          intro: '교육생만 쓰는 폐쇄형 커뮤니티를 만들어, 스토어 출시 후 150명 이상이 썼습니다.',
+          roles: '인증부터 채팅 · 매칭 · 푸시까지, 백엔드 도메인 모듈을 구현했습니다.',
+          tech: '기술마다 이 서비스의 요구사항에서 고른 이유가 있습니다.',
+          retro: '약속(명세)을 먼저 맞추는 습관이 이 프로젝트에서 생겼습니다.',
+        }}
       />
     </>
   )
@@ -432,6 +459,12 @@ export function Project2() {
           flow: <BunminFlow />,
           seq: <BunminSeq />,
           asides: BUNMIN_ASIDES,
+        }}
+        headlines={{
+          intro: '고사양 서버 없이, 노트북 한 대에서 2초 목표를 지켰습니다.',
+          roles: '팀장으로 일정과 통합 지점을 조율하고, 설치 · 배포를 맡았습니다.',
+          tech: '강의실 PC라는 배포 환경의 제약이 기술 선택을 정했습니다.',
+          retro: '설치 · 용량 · 권한까지가 엔지니어의 책임 범위였습니다.',
         }}
       />
     </>
