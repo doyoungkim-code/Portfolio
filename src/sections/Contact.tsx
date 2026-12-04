@@ -41,7 +41,7 @@ export function Contact() {
     <Cover id="cv-contact" nav="contact" variant="g3">
       <DisplayTitle text="CONTACT" />
       <Reveal className="pf-cover__sub" delay={0.1}>
-        <p>함께 만들 준비가 되어 있습니다.</p>
+        <p>백엔드 개발자로 일할 기회를 찾고 있습니다. 메일로 편하게 연락 주세요.</p>
       </Reveal>
       <Reveal delay={0.18}>
         <div className="pf-links">

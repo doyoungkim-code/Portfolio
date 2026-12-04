@@ -29,10 +29,10 @@ export const mainSkills: SkillArea[] = [
     keys: ['java', 'spring', 'jpa'],
     tags: ['Spring Security · JWT', 'WebSocket STOMP', 'FCM · @Async'],
     can: [
-      'Spring Boot로 인증 · 게시판 · 실시간 채팅 · 팀 매칭 · 푸시 API를 구현해 스토어에 출시했습니다.',
-      'Access Token은 Spring Security 필터에서, Refresh Token은 재발급 API에서 검증하는 JWT 인증을 구현하고, Mattermost 본인 인증과 Redis TTL로 교육생만 가입하게 했습니다.',
+      'Spring Boot로 인증, 게시판, 실시간 채팅, 팀 매칭, 푸시 API 구현 후 스토어 출시',
+      'JWT 인증과 Mattermost 본인 인증으로 교육생 전용 가입 구현',
     ],
-    proof: { text: '싸브리타임 · 담당 API, 스토어 출시', href: '#sl-p1-roles' },
+    proof: { text: '싸브리타임 역할 보기', href: '#sl-p1-roles' },
   },
   {
     area: 'Database',
@@ -40,10 +40,10 @@ export const mainSkills: SkillArea[] = [
     keys: ['postgres', 'redis'],
     tags: ['ERD 설계', 'Soft Delete', '커서 페이지네이션', 'TTL'],
     can: [
-      'ERD를 1~3차까지 반복해 15개 이상 엔티티를 함께 설계했고, 회원탈퇴 FK 오류를 추적해 삭제 정책을 다시 짰습니다.',
-      'Redis TTL로 인증 코드(3분) · 인증 완료 표시(30분)의 만료를 처리했습니다.',
+      'ERD 공동 설계, 회원탈퇴 FK 오류를 추적해 삭제 정책 재설계',
+      'Redis TTL로 인증 코드 만료 처리',
     ],
-    proof: { text: '싸브리타임 · 15개 이상 엔티티, 탈퇴 FK 오류 해결', href: '#sl-p1-psr2' },
+    proof: { text: '싸브리타임 트러블슈팅 보기', href: '#sl-p1-psr2' },
   },
   {
     area: 'Desktop · 배포',
@@ -51,10 +51,10 @@ export const mainSkills: SkillArea[] = [
     keys: ['electron', 'python'],
     tags: ['PyInstaller', 'electron-builder', 'Inno Setup'],
     can: [
-      'Python 백엔드와 Electron 앱을 PyInstaller → electron-builder → Inno Setup 3단계로 설치 파일 하나에 묶었습니다.',
-      '관리자 권한 없는 per-user 설치와 설치 전 디스크 용량 체크를 넣어 강의실 PC에 배포했습니다.',
+      'Python 백엔드와 Electron 앱을 설치 파일 하나로 패키징',
+      '관리자 권한 없는 per-user 설치와 디스크 용량 사전 체크',
     ],
-    proof: { text: '번역의 민족 · 패키징 파이프라인, per-user 설치', href: '#sl-p2-roles' },
+    proof: { text: '번역의 민족 역할 보기', href: '#sl-p2-roles' },
   },
 ]
 
@@ -64,25 +64,25 @@ export const subSkills: SkillArea[] = [
     area: 'Python · FastAPI',
     level: 'used',
     keys: ['python', 'fastapi'],
-    can: ['FastAPI로 수강자 초대 링크 · 강의자 접근 제한 · 자막 저장 · 설치 API를 구현했습니다.'],
+    can: ['로컬 FastAPI로 초대 링크, 강의자 접근 제한, 자막 저장, 설치 API 구현'],
   },
   {
     area: 'C / C++',
     level: 'used',
     keys: ['cpp'],
-    can: ['42경산에서 Unix 프로세스 · 메모리 관리를 직접 구현했습니다.'],
+    can: ['42경산 과제로 Unix 프로세스와 메모리 관리 직접 구현'],
   },
   {
     area: 'Infra',
     level: 'team',
     keys: ['aws', 'docker', 'nginx'],
-    can: ['팀이 EC2 · Docker Compose · Nginx로 구축한 환경에서 개발하고 운영했습니다.'],
+    can: ['팀이 EC2, Docker Compose, Nginx로 구축한 환경에서 개발과 운영'],
   },
   {
     area: 'Tools · 협업',
     level: 'used',
     keys: ['git'],
     tags: ['Swagger'],
-    can: ['Git으로 협업하고, Swagger로 클라이언트와 API 명세를 맞췄습니다.'],
+    can: ['Git으로 협업, Swagger로 클라이언트와 API 명세 공유'],
   },
 ]

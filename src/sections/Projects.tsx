@@ -356,7 +356,7 @@ function ProjectSlides({ p, variant, diagrams, headlines }: { p: Project; varian
 
 const SSABREE_ASIDES: DeepDiagrams['asides'] = {
   arch: {
-    lead: 'EC2 한 대에서 Docker Compose로 Nginx · Spring · PostgreSQL · Redis를 구동합니다.',
+    lead: 'EC2 한 대에서 Docker Compose로 Nginx, Spring, PostgreSQL, Redis를 구동합니다.',
     groups: [
       { head: '본인 담당', items: [
         ['API', '인증 · 게시판 · STOMP 채팅 · 팀 매칭 · FCM 푸시 **담당 도메인 API**'],
@@ -414,9 +414,9 @@ export function Project1() {
         }}
         headlines={{
           intro: '교육생만 쓰는 폐쇄형 커뮤니티를 만들어, 스토어 출시 후 150명 이상이 썼습니다.',
-          roles: '인증부터 채팅 · 매칭 · 푸시까지, 백엔드 도메인 모듈을 구현했습니다.',
-          tech: '기술마다 이 서비스의 요구사항에서 고른 이유가 있습니다.',
-          retro: '세 클라이언트와 API를 맞추며, 명세를 쓰는 방식이 바뀌었습니다.',
+          roles: '인증부터 채팅, 매칭, 푸시까지 백엔드 도메인 API를 구현했습니다.',
+          tech: 'Redis와 STOMP는 직접 구현하며 골랐고, PostgreSQL은 팀이 함께 정했습니다.',
+          retro: '출시 뒤 돌아보니 토큰 관리와 설계 순서가 아쉬웠습니다.',
         }}
       />
     </>
@@ -485,10 +485,10 @@ export function Project2() {
           asides: BUNMIN_ASIDES,
         }}
         headlines={{
-          intro: '서버 지원이 무산되자 직접 실행해 검증하고, 노트북 단독 실행으로 방향을 바꿨습니다.',
-          roles: '설치 · 배포와 로컬 FastAPI를 구현하고, 팀장으로 일정과 통합을 조율했습니다.',
-          tech: '강의실 PC라는 배포 환경의 제약이 기술 선택을 정했습니다.',
-          retro: '강의실 PC에서 실제로 설치되고 돌아가는 것까지 확인했습니다.',
+          intro: '서버 지원이 무산된 뒤 노트북 단독 실행으로 바꾸고, 강의실 PC 설치까지 맡았습니다.',
+          roles: '설치, 배포와 로컬 FastAPI를 구현하고, 팀장으로 일정과 통합을 조율했습니다.',
+          tech: '관리자 권한이 없고 Python도 깔려 있지 않은 강의실 PC에 맞춰 골랐습니다.',
+          retro: '권한 없이 설치되게 만든 대가로 디스크 사용량이 늘었습니다.',
         }}
       />
     </>
