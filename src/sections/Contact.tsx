@@ -39,7 +39,6 @@ export function Contact() {
 
   return (
     <Cover id="cv-contact" nav="contact" page="08" num="08" variant="g3">
-      <Reveal className="pf-overline">LET'S WORK TOGETHER</Reveal>
       <DisplayTitle text="CONTACT" />
       <Reveal className="pf-cover__sub" delay={0.1}>
         <p>함께 만들 준비가 되어 있습니다.</p>
@@ -68,7 +67,7 @@ export function Contact() {
       </Reveal>
       <p className="pf-links__live" role="status" aria-live="polite">{copied ? `${profile.email} 이(가) 복사되었습니다` : ''}</p>
       <Reveal className="pf-covermeta" delay={0.26}>
-        <p>&copy; 2026 {profile.nameEn} &mdash; 감사합니다. 함께 일하고 싶은 동료가 될 개발자입니다.</p>
+        <p>&copy; 2026 {profile.nameEn} &mdash; 감사합니다. {profile.tagline} {profile.nameKr}입니다.</p>
       </Reveal>
     </Cover>
   )

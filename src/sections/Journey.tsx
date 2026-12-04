@@ -84,10 +84,9 @@ export function Journey() {
     <Cover id="cv-journey" nav="journey" page="02" num="02" variant="alt" bg={{ src: 'images/journey-bg.jpg' }} next="cv-skills">
       <div className="pf-jn">
         <div className="pf-jn__head">
-          <Reveal className="pf-overline">THE ROAD SO FAR</Reveal>
           <DisplayTitle text="JOURNEY" />
           <Reveal className="pf-cover__sub" delay={0.1}>
-            <p>한 번에 완성된 개발자는 없다고 생각합니다.<br className="pf-br" />세 개의 과정을 순서대로 거쳐 학습해왔습니다.</p>
+            <p>CS 전공 → C/C++ 시스템 프로그래밍 → Java · Spring 실서비스.<br className="pf-br" />세 과정을 차례로 거치며 기초부터 출시까지 쌓았습니다.</p>
           </Reveal>
         </div>
 

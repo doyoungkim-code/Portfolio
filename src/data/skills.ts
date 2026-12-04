@@ -20,12 +20,12 @@ export const skillRows: SkillRow[] = [
   {
     icon: 'redis',
     name: 'Redis',
-    desc: '집계 부하가 큰 HOT 게시판에 3분 TTL 캐시, 인기 검색어에 Sorted Set 트렌딩 설계 · 운영.',
+    desc: '회원가입 인증 코드(3분) · 인증 완료 표시(30분)를 TTL로 저장해 만료 처리를 Redis에 맡김. Spring Boot 4 · Jackson 3 전환 때 직렬화 장애의 원인을 에러 로그로 추적.',
   },
   {
     icon: 'cpp',
     name: 'C / C++',
-    desc: '42경산에서 Unix 프로세스 · IPC · 메모리 관리를 밑바닥부터 구현 — 프레임워크 아래층을 이해하는 눈.',
+    desc: '42경산에서 Unix 프로세스 · 메모리 관리를 직접 구현하며 시스템 프로그래밍 기초를 다짐.',
   },
 ]
 
@@ -34,10 +34,12 @@ export interface SkillGroup {
   keys: TechKey[]
 }
 
-/** 주력 외 기술 — 프로젝트와 연결되는 것만, 본인 몫과 팀 환경을 구분해 표시 */
+/** 주력 외 기술 — 프로젝트와 연결되는 것만, 영역별로 나누고 본인 몫과 팀 환경을 구분해 표시 */
 export const skillGroups: SkillGroup[] = [
-  { label: '사용해 봄', keys: ['python', 'fastapi', 'electron', 'git'] },
-  { label: '팀 환경에서 사용', keys: ['aws', 'nginx', 'docker'] },
+  { label: 'Backend · 사용해 봄', keys: ['python', 'fastapi'] },
+  { label: 'Desktop · 배포', keys: ['electron'] },
+  { label: 'Infra · 팀 환경에서 사용', keys: ['aws', 'nginx', 'docker'] },
+  { label: 'Tools', keys: ['git'] },
 ]
 
 export const highlightLine =

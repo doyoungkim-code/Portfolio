@@ -2,7 +2,6 @@ export const profile = {
   nameKr: '김도영',
   nameEn: 'KIM DOYOUNG',
   role: 'Backend Developer',
-  slogan: 'From Java Backend to Real Users',
   /** 첫 화면 이름 아래 한 줄 소개 */
   tagline: '함께 일하기 전에 약속부터 맞추는 개발자',
   email: 'ehehkwat1@naver.com',

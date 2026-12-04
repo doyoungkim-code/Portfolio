@@ -101,23 +101,23 @@ export const project1 = {
   ] as Shot[],
   retroUrl: 'https://dyomyo.tistory.com/118',
   roles: [
-    { no: '01', title: '인증/인가', desc: 'JWT Access(30분)+Refresh(1년) 이중 토큰, Mattermost 메신저로 인증 코드를 보내 입력받아 SSAFY 교육생만 가입, Spring Security 필터 체인.', evidence: [{ label: '인증 코드', url: `${SSABREE_SRC}/auth/service/MattermostAuthService.java#L83` }] },
-    { no: '02', title: '게시판 + 캐싱', desc: 'CRUD · 좋아요 · 스크랩 · 투표, 커서 기반 페이지네이션, HOT 게시판(Redis 3분 TTL), 인기 검색어(Sorted Set).' },
+    { no: '01', title: '인증/인가', desc: 'JWT Access(30분)+Refresh(1년) 이중 토큰, Spring Security 필터 체인. 교육생 명단 대조 후 Mattermost DM으로 6자리 코드를 보내 Redis에 3분 TTL로 저장, 확인되면 30분짜리 인증 완료 표시가 있을 때만 가입.', evidence: [{ label: '인증 코드', url: `${SSABREE_SRC}/auth/service/MattermostAuthService.java#L83` }, { label: '가입 전 확인', url: `${SSABREE_SRC}/member/service/MemberService.java#L130` }] },
+    { no: '02', title: '게시판 · 검색', desc: 'CRUD · 좋아요 · 스크랩 · 투표, 커서 기반 페이지네이션, 인기 검색어(검색 기록 집계).' },
     { no: '03', title: '실시간 채팅', desc: 'WebSocket STOMP 채팅 서버, 핸들러 레벨 JWT 검증.', evidence: [{ label: 'JWT 검증', url: `${SSABREE_SRC}/chat/handler/StompHandler.java#L43-L61` }] },
     { no: '04', title: '팀/스터디 매칭', desc: '생성→모집→운영→종료 생명주기 API, 지원/수락/거절, Task 관리.' },
     { no: '05', title: 'FCM 푸시', desc: 'Firebase Admin SDK 연동, 이벤트별 푸시, @Async 비동기 전송.', evidence: [{ label: '푸시 전송', url: `${SSABREE_SRC}/notification/service/FCMService.java#L19` }] },
     { no: '06', title: 'DB 설계 (공동)', desc: 'ERD 1~3차 반복(15+ 엔티티), 댓글 Soft Delete(트리 보존), 포트폴리오 CRUD · solved.ac 연동.' },
   ] as RowItem[],
   why: [
-    { no: '—', title: 'WebSocket STOMP', desc: 'Polling 대신 토픽 기반 구독/발행을 쓰고, WebSocket을 쓰지 못하는 환경을 위해 SockJS 폴백을 둠.', evidence: [{ label: '설정', url: `${SSABREE_SRC}/global/config/WebSocketConfig.java#L32` }] },
     { no: '—', title: '@Async 푸시 분리', desc: 'API 응답이 푸시 전송을 기다리지 않도록 이벤트별 푸시를 비동기로 분리.' },
     { no: '—', title: 'Mattermost 인증 코드', desc: 'SSAFY 교육생만 가입하게 하면서 서버가 Mattermost 비밀번호를 받지 않도록, 메신저로 인증 코드를 보내 입력받음.' },
     { no: '—', title: '커서 페이지네이션', desc: '대량 게시글 조회를 고려해 커서 기반으로 목록을 조회.' },
   ] as RowItem[],
+  /* 기술 선정 — PostgreSQL은 팀 결정 당시의 판단, Redis · STOMP는 저장소 코드(@67bdd1e)로 확인한 본인 구현 기준 */
   tech: [
-    { no: '—', title: 'PostgreSQL', desc: '대댓글 CTE 재귀 쿼리.' },
-    { no: '—', title: 'Redis', desc: '매 요청 집계가 부담인 HOT 게시판을 3분 TTL 캐시로, 인기 검색어를 Sorted Set으로.' },
-    { no: '—', title: 'WebSocket STOMP', desc: 'Polling 대신 토픽 기반 구독/발행(STOMP), SockJS 폴백.' },
+    { no: '01', title: 'PostgreSQL', desc: '팀과 함께 결정. 조인 · 서브쿼리가 많은 복잡한 쿼리에서도 성능이 안정적이고, 날짜 · 시간 함수가 풍부해 게시글 · 채팅 메시지처럼 시간순으로 쌓이는 데이터를 조회하기 좋다고 판단.' },
+    { no: '02', title: 'Redis', desc: '회원가입 인증 코드(3분) · 인증 완료 표시(30분)처럼 잠깐만 유효한 값을 TTL로 저장해 만료 처리를 Redis에 맡김. DB에 만료 시각 컬럼이나 정리 작업을 따로 둘 필요가 없음.', evidence: [{ label: 'TTL 저장', url: `${SSABREE_SRC}/auth/service/MattermostAuthService.java#L107-L117` }] },
+    { no: '03', title: 'WebSocket STOMP', desc: 'Polling 대신 구독으로 새 메시지를 즉시 받음. 전송은 REST로 받아 방 참여 검증 · 저장을 한 곳에서 처리한 뒤, 멤버마다 /topic/user/{id}/chat/{roomId}로 따로 보내 "내 메시지" 여부를 서버가 계산. 연결 시 JWT는 ChannelInterceptor에서 검증하고, WebSocket이 막힌 환경을 위해 SockJS 폴백을 둠.', evidence: [{ label: '설정', url: `${SSABREE_SRC}/global/config/WebSocketConfig.java#L32` }, { label: '멤버별 전송', url: `${SSABREE_SRC}/chat/service/ChatService.java#L184-L204` }] },
   ] as RowItem[],
   troubles: [
     {
@@ -211,6 +211,12 @@ export const project2 = {
     { no: '02', title: '설치 · 모델 다운로드 플로우', desc: '대용량 AI 모델의 다운로드 · 설치 과정을 비개발자도 통과할 수 있는 사용자 플로우로 설계 · 구현.' },
     { no: '03', title: '팀장 리딩', desc: '기업 요구사항 명세 · 일정 관리. AI · Frontend · Backend가 만나는 통합 지점(배포 · 역할 분담)을 조율하고 최종 책임.' },
     { no: '04', title: 'FastAPI 백엔드', desc: 'Python FastAPI 기반 서버 API 일부 구현.' },
+  ] as RowItem[],
+  /* 기술 선정 — Electron은 본인 경험, PyInstaller · Inno Setup은 저장소 설치 문서 · installer.iss 기준 */
+  tech: [
+    { no: '01', title: 'Electron', desc: '혼자 스케줄러 앱을 만들며 익힌 Electron을 팀 프로젝트에 적용. 팀이 만든 웹 화면을 데스크톱 앱으로 감싸고, Python 백엔드 실행 파일을 앱 안에 함께 넣어(extraResources) 하나의 프로그램으로 실행.' },
+    { no: '02', title: 'PyInstaller', desc: '강의실 PC에 Python 실행 환경을 따로 설치하지 않도록 FastAPI 백엔드와 의존성을 실행 파일 하나로 묶음.' },
+    { no: '03', title: 'Inno Setup', desc: 'electron-builder 기본 설치본(NSIS)은 32비트 메모리 매핑(mmap) 한계로 4GB가 넘는 설치 데이터를 압축하지 못해 Inno Setup으로 전환. 관리자 권한 없는 per-user 설치(PrivilegesRequired=lowest)와 설치 전 디스크 여유 공간 검사를 설치 스크립트로 구현.' },
   ] as RowItem[],
   why: [
     { no: '—', title: 'per-user 설치', desc: '실제 강의실 PC에 관리자 권한이 없어, 권한 없이 설치되는 사용자 단위 설치를 택함.' },

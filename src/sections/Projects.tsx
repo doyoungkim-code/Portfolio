@@ -177,6 +177,7 @@ function ProjectDeep({ p, num, variant, next, diagrams }: DeepProps) {
                   </>
                 ),
               },
+              { id: 'tech', label: '기술 선정', content: <DtRows items={p.tech} /> },
               { id: 'flow', label: '데이터 플로우', content: <DiagramTab note={diagrams.notes[1]}>{diagrams.flow}</DiagramTab> },
               { id: 'seq', label: '시퀀스', content: <DiagramTab note={diagrams.notes[2]}>{diagrams.seq}</DiagramTab> },
               { id: 'psr', label: '문제 → 해결 → 결과', content: <Psr items={p.troubles} /> },
@@ -228,8 +229,8 @@ export function Project1Deep() {
         seq: <SsabreeSeq />,
         notes: [
           'EC2 한 대에 Docker Compose로 Nginx · Spring · PostgreSQL · Redis 구동',
-          'HOT 게시판은 look-aside 캐시(TTL 3분), 인기 검색어는 Sorted Set',
-          'STOMP CONNECT 프레임의 JWT를 ChannelInterceptor에서 검증',
+          '인증 코드는 TTL 3분, 확인되면 인증 완료 표시 TTL 30분 — 만료 처리를 Redis에 맡김',
+          'CONNECT의 JWT를 ChannelInterceptor에서 검증, 전송은 REST · 수신은 멤버별 토픽',
         ],
       }}
     />

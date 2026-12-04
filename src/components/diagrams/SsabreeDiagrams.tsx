@@ -1,4 +1,4 @@
-import { FaGlobe, FaMobileAlt, FaSearch, FaTrophy } from 'react-icons/fa'
+import { FaGlobe, FaKeyboard, FaMobileAlt, FaTrophy } from 'react-icons/fa'
 import { SiAndroid, SiApple, SiFirebase, SiMattermost } from 'react-icons/si'
 import { Diagram, Seq } from './primitives'
 import { IsoScene } from './iso'
@@ -34,8 +34,8 @@ export function SsabreeArch() {
           /* EC2 위 컨테이너 (Nginx는 팀원, 나머지는 본인) */
           { id: 'nginx', detail: '팀원 담당 — 리버스 프록시 · WebSocket 프록시', x: 40, y: 40, ...S, title: 'Nginx', sub: '리버스 프록시 · WebSocket 프록시', icon: 'nginx', muted: true, label: 'above' },
           { id: 'spring', detail: '본인 — 인증(JWT Access 30분 + Refresh 1년 · Spring Security 필터 체인) · 게시판 · STOMP 채팅(SockJS 폴백) · 팀 매칭 · FCM — 20+ 도메인 모듈', x: 130, y: 130, w: 90, d: 64, h: 36, title: 'Spring Boot API', sub: 'Security(JWT) · JPA · STOMP · FCM', icon: 'spring', mine: true, label: 'below' },
-          { id: 'postgres', detail: '본인(공동 설계) — ERD 1~3차 반복, 15+ 엔티티 · 44 Repository. 댓글 Soft Delete(트리 보존), 대댓글 CTE 재귀 쿼리, 커서 기반 페이지네이션', x: 60, y: 240, ...S, title: 'PostgreSQL', sub: '15+ 엔티티 · Soft Delete', icon: 'postgres', mine: true, label: 'left' },
-          { id: 'redis', detail: '본인 — HOT 게시판 look-aside 캐시(TTL 3분), 인기 검색어 Sorted Set. Jackson 3 전환 때 직렬화 장애를 팀원과 함께 해결(GenericJacksonJsonRedisSerializer, 본인은 에러 로그로 원인 추적)', x: 240, y: 60, ...S, title: 'Redis', sub: 'HOT 캐시 · Sorted Set', icon: 'redis', mine: true, label: 'right' },
+          { id: 'postgres', detail: '본인(공동 설계) — ERD 1~3차 반복, 15+ 엔티티 · 44 Repository. 댓글 Soft Delete(트리 보존), 커서 기반 페이지네이션', x: 60, y: 240, ...S, title: 'PostgreSQL', sub: '15+ 엔티티 · Soft Delete', icon: 'postgres', mine: true, label: 'left' },
+          { id: 'redis', detail: '본인 — 회원가입 인증 코드(3분) · 인증 완료 표시(30분)를 TTL로 저장해 만료 처리를 Redis에 맡김. Jackson 3 전환 때 직렬화 장애를 팀원과 함께 해결(GenericJacksonJsonRedisSerializer, 본인은 에러 로그로 원인 추적)', x: 240, y: 60, ...S, title: 'Redis', sub: '인증 코드 TTL', icon: 'redis', mine: true, label: 'right' },
           /* 외부 연동 (본인) — 바닥판 오른쪽 위 대각선 */
           { id: 'mattermost', detail: '본인 — 가입 시 Mattermost 메신저로 인증 코드를 보내 입력받아 SSAFY 교육생만 가입 (폐쇄형 커뮤니티의 자격 보증)', x: 20, y: -150, ...C, title: 'Mattermost', sub: 'SSAFY 본인 인증', icon: SiMattermost, iconColor: '#4A8CFF', mine: true, label: 'above' },
           { id: 'fcm', detail: '본인 — Firebase Admin SDK. 댓글 · 수락 등 이벤트별 푸시를 @Async로 분리해 API 응답이 푸시 전송을 기다리지 않게 함', x: 120, y: -150, ...C, title: 'Firebase FCM', sub: '푸시 알림', icon: SiFirebase, iconColor: '#FFCA28', mine: true, label: 'above' },
@@ -47,7 +47,11 @@ export function SsabreeArch() {
   )
 }
 
-/** 데이터 플로우 (아이소메트릭) — 한 바닥판 위 두 줄: HOT 게시판 look-aside 캐시 / 인기 검색어 Sorted Set */
+/**
+ * 데이터 플로우 (아이소메트릭) — 회원가입 본인 인증. 한 바닥판 위 두 줄:
+ * ① 인증 코드 발송(AUTH: TTL 3분) / ② 코드 확인 → 가입(VERIFIED: TTL 30분)
+ * 근거: MattermostAuthService.sendAuthMessage · verifyCode, MemberService.signUp (SSABREE_TIME @67bdd1e)
+ */
 export function SsabreeFlow() {
   const S = { w: 56, d: 40, h: 26 }
   /* 두 줄이 y축(왼쪽 아래 방향)으로 흐른다 — 상자 라벨은 왼쪽(빈 공간), 경로 라벨은 오른쪽 */
@@ -58,37 +62,39 @@ export function SsabreeFlow() {
         origin={[520, 30]}
         plates={[{ x: 0, y: 0, w: 360, d: 470, label: '' }]}
         paths={[
-          /* 1행: HOT 게시판 조회 — look-aside */
-          { pts: [[48, 60], [48, 150]], from: 'c1', to: 's1', label: 'HOT 게시판 조회', labelDx: 56, labelDy: 2 },
-          { pts: [[48, 190], [48, 280]], from: 's1', to: 'r1', label: '캐시 확인', labelDx: 44, labelDy: 2 },
-          { pts: [[48, 320], [48, 410]], from: 'r1', to: 'p1', label: 'miss → 집계 쿼리', labelDx: 64, labelDy: 2, dashed: true },
-          { pts: [[76, 432], [98, 432], [98, 302], [76, 302]], from: 'p1', to: 'r1', label: 'SETEX · TTL 3분', seg: 1, labelDx: 54, labelDy: 2, dashed: true },
-          { pts: [[76, 308], [114, 308], [114, 172], [76, 172]], from: 'r1', to: 's1', label: 'hit → 즉시 응답', seg: 1, labelDx: 62, labelDy: 2, acc: true, flow: true },
-          /* 2행: 인기 검색어 — Sorted Set */
-          { pts: [[328, 60], [328, 150]], from: 'c2', to: 's2', label: 'q=키워드', labelDx: 42, labelDy: 2 },
-          { pts: [[328, 190], [328, 280]], from: 's2', to: 'z1', label: 'ZINCRBY (검색어 +1)', labelDx: 70, labelDy: 2, acc: true, flow: true },
-          { pts: [[328, 320], [328, 410]], from: 'z1', to: 'z2', label: 'ZREVRANGE 상위 N', labelDx: 64, labelDy: 2 },
+          /* 1행: 인증 코드 발송 — 메신저 발송이 성공해야 Redis에 저장 */
+          { pts: [[48, 60], [48, 150]], from: 'c1', to: 's1', label: '기수 · 이름 · MM ID', labelDx: 62, labelDy: 2 },
+          { pts: [[48, 190], [48, 280]], from: 's1', to: 'm1', label: '웹훅 DM · 6자리 코드', labelDx: 66, labelDy: 2, dashed: true },
+          { pts: [[76, 172], [114, 172], [114, 432], [76, 432]], from: 's1', to: 'r1', label: '발송 성공 시 SET · TTL 3분', seg: 1, labelDx: 78, labelDy: 2, acc: true, flow: true },
+          /* 2행: 코드 확인 → 가입 */
+          { pts: [[328, 60], [328, 150]], from: 'c2', to: 's2', label: '받은 코드 입력', labelDx: 50, labelDy: 2 },
+          { pts: [[328, 190], [328, 280]], from: 's2', to: 'r2', label: '일치 시 AUTH 삭제', labelDx: 60, labelDy: 2 },
+          { pts: [[328, 320], [328, 410]], from: 'r2', to: 'p2', label: 'VERIFIED 있을 때만 가입', labelDx: 72, labelDy: 2, acc: true, flow: true },
         ]}
         boxes={[
-          { id: 'c1', detail: '앱에서 HOT 게시판 탭 진입 — 좋아요 · 조회수 기준 인기 글 목록 요청', step: 1, ...row(20, 0), title: '클라이언트', sub: 'HOT 게시판 진입', icon: FaMobileAlt, iconColor: '#C9CFE0', muted: true, label: 'left' },
-          { id: 's1', detail: '본인 — look-aside: 캐시를 먼저 보고 없을 때만 DB 집계 → 결과를 다시 캐시', step: 2, ...row(20, 1), title: 'Spring API', sub: 'look-aside 캐시', icon: 'spring', mine: true, label: 'left' },
-          { id: 'r1', detail: '본인 — 3분 TTL. hit면 DB를 건드리지 않고 즉시 응답 (초 단위 정확도가 필요 없는 집계라 TTL 캐시가 적합)', step: 3, ...row(20, 2), title: 'Redis', sub: '캐시 hit / miss', icon: 'redis', mine: true, label: 'left' },
-          { id: 'p1', detail: '본인 — miss일 때만 좋아요 · 조회수 집계 쿼리 실행 → 결과를 TTL 3분으로 SETEX', step: 4, ...row(20, 3), title: 'PostgreSQL', sub: '좋아요 · 조회수 집계', icon: 'postgres', mine: true, label: 'left' },
-          { id: 'c2', detail: '게시판 검색 요청 q=키워드', step: 1, ...row(300, 0), title: '검색 요청', sub: '게시판 검색', icon: FaSearch, iconColor: '#C9CFE0', muted: true, label: 'left' },
-          { id: 's2', detail: '본인 — 검색 결과 응답과 함께 검색어 점수를 1 올림 (ZINCRBY)', step: 2, ...row(300, 1), title: 'Spring API', sub: '검색 + 점수 증가', icon: 'spring', mine: true, label: 'left' },
-          { id: 'z1', detail: '본인 — Sorted Set(ZSET): 멤버마다 score를 가진 정렬 집합. 갱신 O(log N), 정렬 상태 유지', step: 3, ...row(300, 2), title: 'Redis Sorted Set', sub: 'O(log N) 점수 증가', icon: 'redis', mine: true, label: 'left' },
-          { id: 'z2', detail: '본인 — ZREVRANGE로 상위 N개를 뽑으면 그대로 실시간 인기 검색어 랭킹', step: 4, ...row(300, 3), title: '인기 검색어 랭킹', sub: '상위 N개 실시간 응답', icon: FaTrophy, iconColor: '#FFB020', mine: true, label: 'left' },
+          { id: 'c1', detail: '가입 화면에서 기수 · 이름 · Mattermost ID 입력 후 인증 요청', step: 1, ...row(20, 0), title: '클라이언트', sub: '인증 요청', icon: FaMobileAlt, iconColor: '#C9CFE0', muted: true, label: 'left' },
+          { id: 's1', detail: '본인 — 교육생 명단과 기수 · 이름 · Mattermost ID를 대조한 뒤 SecureRandom으로 6자리 코드 생성', step: 2, ...row(20, 1), title: 'Spring API', sub: '명단 대조 · 코드 생성', icon: 'spring', mine: true, label: 'left' },
+          { id: 'm1', detail: '외부 — 기수별 웹훅으로 본인에게 DM 발송. 서버는 Mattermost 비밀번호를 받지 않음', step: 3, ...row(20, 2), title: 'Mattermost', sub: '본인에게 DM', icon: SiMattermost, iconColor: '#4A8CFF', muted: true, label: 'left' },
+          { id: 'r1', detail: '본인 — AUTH:{MM ID} 키에 코드 저장, TTL 3분. 만료되면 Redis가 알아서 지움', step: 4, ...row(20, 3), title: 'Redis', sub: 'AUTH · 3분', icon: 'redis', mine: true, label: 'left' },
+          { id: 'c2', detail: '메신저로 받은 6자리 코드를 앱에 입력', step: 1, ...row(300, 0), title: '클라이언트', sub: '코드 입력', icon: FaKeyboard, iconColor: '#C9CFE0', muted: true, label: 'left' },
+          { id: 's2', detail: '본인 — Redis의 AUTH 값과 비교. 일치하면 AUTH를 지워 재사용을 막음', step: 2, ...row(300, 1), title: 'Spring API', sub: '코드 확인', icon: 'spring', mine: true, label: 'left' },
+          { id: 'r2', detail: '본인 — VERIFIED:{MM ID}를 TTL 30분으로 저장. 가입 · 비밀번호 재설정은 이 키가 있을 때만 진행', step: 3, ...row(300, 2), title: 'Redis', sub: 'VERIFIED · 30분', icon: 'redis', mine: true, label: 'left' },
+          { id: 'p2', detail: '본인 — signUp이 VERIFIED를 확인한 뒤에만 회원 저장', step: 4, ...row(300, 3), title: 'PostgreSQL', sub: '회원 저장', icon: 'postgres', mine: true, label: 'left' },
         ]}
         captionAt={[-500, 434]}
       />
       {/* 행 태그 — 각 줄의 앞쪽(왼쪽 아래) 끝 */}
-      <text className="iso-plate__label" x={520 + (48 - 470) * 0.866} y={30 + (48 + 470) * 0.5 + 4} textAnchor="middle">HOT 게시판 캐시 · TTL 3분</text>
-      <text className="iso-plate__label" x={520 + (328 - 470) * 0.866} y={30 + (328 + 470) * 0.5 + 4} textAnchor="middle">인기 검색어 · REDIS SORTED SET</text>
+      <text className="iso-plate__label" x={520 + (48 - 470) * 0.866} y={30 + (48 + 470) * 0.5 + 4} textAnchor="middle">① 인증 코드 발송 · TTL 3분</text>
+      <text className="iso-plate__label" x={520 + (328 - 470) * 0.866} y={30 + (328 + 470) * 0.5 + 4} textAnchor="middle">② 코드 확인 → 가입 · TTL 30분</text>
     </Diagram>
   )
 }
 
-/** 시퀀스 — 실시간 쪽지 (WebSocket STOMP) */
+/**
+ * 시퀀스 — 실시간 쪽지. 수신은 STOMP 구독, 전송은 REST.
+ * 근거: WebSocketConfig(/ws-stomp · SockJS), ChatController POST /rooms/{roomId}/messages,
+ * ChatService.sendMessage → /topic/user/{memberId}/chat/{roomId} (SSABREE_TIME @67bdd1e)
+ */
 export function SsabreeSeq() {
   return (
     <Seq
@@ -100,15 +106,14 @@ export function SsabreeSeq() {
         { name: '폰 B', muted: true, icon: FaMobileAlt, iconColor: '#C9CFE0' },
       ]}
       messages={[
-        { from: 0, to: 1, label: 'HTTP Upgrade: websocket' },
+        { from: 0, to: 1, label: 'HTTP Upgrade: websocket (/ws-stomp)' },
         { from: 1, to: 2, label: 'proxy_pass (Upgrade · Connection 헤더 전달)' },
         { from: 0, to: 2, label: 'STOMP CONNECT (헤더에 JWT)' },
         { from: 2, to: 2, label: 'ChannelInterceptor — JWT 검증', self: true, acc: true },
-        { from: 0, to: 2, label: 'SUBSCRIBE /topic/room.7' },
-        { from: 3, to: 2, label: 'SUBSCRIBE /topic/room.7', dashed: true },
-        { from: 0, to: 2, label: 'SEND — 메시지 전송' },
-        { from: 2, to: 2, label: '메시지 저장 (PostgreSQL)', self: true },
-        { from: 2, to: 3, label: 'MESSAGE /topic/room.7 → 즉시 동기화', acc: true },
+        { from: 3, to: 2, label: 'SUBSCRIBE /topic/user/{B}/chat/7', dashed: true },
+        { from: 0, to: 2, label: 'POST /api/chat/rooms/7/messages (REST)' },
+        { from: 2, to: 2, label: '방 참여 검증 · 메시지 저장 (PostgreSQL)', self: true },
+        { from: 2, to: 3, label: 'MESSAGE /topic/user/{B}/chat/7 → 즉시 표시', acc: true },
       ]}
     />
   )

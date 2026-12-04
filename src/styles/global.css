@@ -58,7 +58,7 @@ body::-webkit-scrollbar-thumb:hover{background:#4C556E}
 }
 .pf-3d--dim{opacity:0}
 
-/* ── 고정 크롬: 로고 · 슬로건 · 블로그 링크 ── */
+/* ── 고정 크롬: 로고 · 블로그 링크 ── */
 .pf-chrome{
   position:fixed;top:0;left:0;right:0;z-index:120;
   display:flex;align-items:center;justify-content:space-between;
@@ -70,11 +70,6 @@ body::-webkit-scrollbar-thumb:hover{background:#4C556E}
   color:var(--d-ink);transition:color .45s ease;
 }
 .pf-logo i{font-style:normal;color:var(--accent)}
-.pf-slogan{
-  position:absolute;left:50%;transform:translateX(-50%);
-  font-family:var(--font-disp);font-weight:300;font-size:13px;letter-spacing:.4em;
-  text-transform:uppercase;color:rgba(242,244,250,.5);transition:color .45s ease;white-space:nowrap;
-}
 .pf-chrome__blog{
   font-family:var(--font-disp);font-weight:400;font-size:12.5px;letter-spacing:.3em;
   color:var(--d-ink3);border-bottom:1px solid transparent;padding-bottom:2px;
@@ -82,7 +77,6 @@ body::-webkit-scrollbar-thumb:hover{background:#4C556E}
 }
 .pf-chrome__blog:hover{color:var(--d-ink);border-color:currentColor}
 .pf--onlight .pf-logo{color:var(--ink)}
-.pf--onlight .pf-slogan{color:rgba(20,23,31,.4)}
 .pf--onlight .pf-chrome__blog{color:var(--ink-3)}
 .pf--onlight .pf-chrome__blog:hover{color:var(--ink)}
 
@@ -483,7 +477,6 @@ body::-webkit-scrollbar-thumb:hover{background:#4C556E}
 }
 @media(max-width:860px){
   .pf-chrome{padding:20px 20px}
-  .pf-slogan{display:none}
   .pf-cover{padding:110px 20px 96px;min-height:100svh}
   .pf-cover__num{font-size:clamp(140px,34vw,220px);right:-4%;opacity:.8}
   .pf-display{font-size:clamp(38px,10.5vw,64px);letter-spacing:.09em;margin-right:-.09em}
