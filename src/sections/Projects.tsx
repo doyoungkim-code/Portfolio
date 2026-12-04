@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react'
 import type { ReactNode } from 'react'
-import { FaArrowRight, FaArrowUpRightFromSquare, FaCircleCheck, FaGithub, FaLightbulb, FaMagnifyingGlass, FaPenNib, FaScrewdriverWrench, FaTriangleExclamation } from 'react-icons/fa6'
+import { FaArrowRight, FaArrowUpRightFromSquare, FaCircleCheck, FaGithub, FaLightbulb, FaMagnifyingGlass, FaPenNib, FaScrewdriverWrench, FaTriangleExclamation, FaTrophy } from 'react-icons/fa6'
+import { CountUp, Laurel, Medal } from '../components/Award'
 import { Cover } from '../components/Cover'
 import { Reveal } from '../components/Reveal'
 import { EvidenceLinks } from '../components/rows'
@@ -74,6 +75,19 @@ function ProjectCover({ p, variant }: { p: Project; variant?: Variant }) {
           <Reveal delay={0.08}>
             <p className="pc__catch">{c.catch}</p>
           </Reveal>
+          {c.result.awards && (
+            <Reveal delay={0.11}>
+              <ul className="pc__awards" aria-label="수상">
+                {c.result.awards.map((a) => (
+                  <li key={a.title} className={a.national ? 'is-national' : undefined}>
+                    <Laurel className="pc__awards-laurel" />
+                    <span>{a.title}</span>
+                    <b>{a.rank}</b>
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
+          )}
           <Reveal delay={0.14}>
             <dl className="pc__facts">
               {c.facts.map((f) => (
@@ -265,14 +279,22 @@ function IntroBody({ p }: { p: Project }) {
           <Points items={st.points} />
         </article>
       ))}
-      <article className="ps-intro__card ps-intro__result">
-        <span className="ps-intro__label"><i>03</i>결과{c.result.award && <em>🏆 {c.result.award}</em>}</span>
-        <div className="ps-intro__nums">
-          {c.result.numbers.map((n) => (
-            <div key={n.label}><b>{n.value}</b><span>{n.label}</span></div>
-          ))}
+      <article className={`ps-intro__card ps-intro__result${c.result.awards ? ' ps-intro__result--award' : ''}`}>
+        <span className="ps-intro__label"><i>03</i>결과{c.result.award && <em><FaTrophy aria-hidden />{c.result.award}</em>}</span>
+        {c.result.awards && (
+          <div className="ps-intro__awards">
+            {c.result.awards.map((a) => <Medal key={a.title} a={a} />)}
+          </div>
+        )}
+        <div className="ps-intro__side">
+          <div className="ps-intro__nums">
+            {c.result.numbers.map((n) => (
+              <div key={n.label}><CountUp value={n.value} /><span>{n.label}</span></div>
+            ))}
+          </div>
+          {c.result.awards ? <Points items={c.result.notes} /> : null}
         </div>
-        <Points items={c.result.notes} />
+        {!c.result.awards && <Points items={c.result.notes} />}
       </article>
     </div>
   )
@@ -339,12 +361,18 @@ function ProjectSlides({ p, variant, diagrams, headlines }: { p: Project; varian
 
       <Slide {...s} slug="retro" chapter="retro" headline={headlines.retro}>
         <div className="ps-retro">
-          <blockquote className="ps-retro__lesson">{p.retro.lesson}</blockquote>
-          <ol className="ps-retro__lines">
-            {p.retro.lines.map((l, i) => (
-              <li key={l}><i>{String(i + 1).padStart(2, '0')}</i><p>{rich(l)}</p></li>
-            ))}
-          </ol>
+          <blockquote className="ps-retro__lesson">
+            <span className="ps-retro__tag">{p.retro.lessonLabel}</span>
+            <p>{p.retro.lesson}</p>
+          </blockquote>
+          <div className="ps-retro__next">
+            <span className="ps-retro__tag ps-retro__tag--next"><FaArrowRight aria-hidden />{p.retro.linesLabel}</span>
+            <ol className="ps-retro__lines">
+              {p.retro.lines.map((l, i) => (
+                <li key={l}><i>{String(i + 1).padStart(2, '0')}</i><p>{rich(l)}</p></li>
+              ))}
+            </ol>
+          </div>
           {p.retro.link && <EvidenceLinks items={[p.retro.link]} />}
         </div>
       </Slide>

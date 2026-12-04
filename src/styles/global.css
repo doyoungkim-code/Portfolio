@@ -746,7 +746,7 @@ html.fixed-canvas .pf-3d{left:0;right:0}
 .ps-intro__card{display:flex;flex-direction:column;padding:28px 34px 30px}
 .ps-intro__label{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;color:var(--c-acc-text)}
 .ps-intro__label i{font-style:normal;font-family:var(--font-disp);font-weight:500;font-size:13px;letter-spacing:.1em;opacity:.8}
-.ps-intro__label em{margin-left:auto;font-style:normal;font-size:13.5px;font-weight:600;color:#FFD98A}
+.ps-intro__label em{margin-left:auto;display:inline-flex;align-items:center;gap:7px;font-style:normal;font-size:13.5px;font-weight:600;color:#FFD98A}
 .ps-intro__card h3{margin-top:12px;font-size:23px;font-weight:700;line-height:1.45;color:var(--d-ink);word-break:keep-all}
 .ps-intro__card .ps-points{margin-top:20px}
 .ps-intro__result{
@@ -758,6 +758,62 @@ html.fixed-canvas .pf-3d{left:0;right:0}
 .ps-intro__nums b{display:block;font-family:var(--font-disp);font-size:76px;font-weight:600;line-height:1;letter-spacing:-.01em;color:var(--d-ink)}
 .ps-intro__nums span{display:block;margin-top:12px;font-size:14.5px;color:var(--d-ink2)}
 .ps-intro__result .ps-points{align-self:center;margin-top:8px;padding-left:52px;border-left:1px solid rgba(255,255,255,.12)}
+.ps-intro__result:not(.ps-intro__result--award) .ps-intro__side{display:contents}
+
+/* 수상 — 결과 칸을 금색 톤으로, 메달 카드(월계관 + 순위) · 전국 수상은 더 크게 + 빛 반사 */
+.ps-intro__result--award{
+  grid-template-columns:auto minmax(0,1fr);column-gap:44px;
+  border-color:rgba(242,194,91,.38);
+  background:radial-gradient(120% 140% at 0% 0%,rgba(242,194,91,.16),transparent 55%),rgba(12,15,29,.84);
+}
+.ps-intro__result--award .ps-intro__label{color:#F2C25B}
+.ps-intro__result--award .ps-intro__label em{margin-left:14px;padding:4px 12px;border-radius:999px;background:rgba(242,194,91,.12)}
+.ps-intro__awards{align-self:center;display:flex;align-items:stretch;gap:16px;padding-top:6px}
+.ps-intro__side{align-self:center;display:flex;flex-direction:column;gap:12px;padding:0 0 0 44px;border-left:1px solid rgba(255,255,255,.12)}
+.ps-intro__result--award .ps-intro__nums{padding:0;gap:0}
+.ps-intro__result--award .ps-intro__nums b{font-size:56px}
+.ps-intro__result--award .ps-intro__nums span{margin-top:8px}
+.ps-intro__result--award .ps-points li{font-size:17px}
+.ps-intro__result--award .ps-intro__side .ps-points{margin:0;padding:0;border:0}
+.aw-medal{position:relative;overflow:hidden;display:flex;align-items:center;gap:16px;padding:16px 28px 16px 14px;border-radius:12px;border:1px solid rgba(242,194,91,.26);background:rgba(242,194,91,.06)}
+.aw-medal--national{
+  padding-right:44px;border-color:rgba(242,194,91,.7);
+  background:linear-gradient(135deg,rgba(242,194,91,.24),rgba(242,194,91,.06) 70%);
+  box-shadow:inset 0 1px 0 rgba(255,236,180,.25),0 14px 44px -12px rgba(242,194,91,.55);
+}
+.aw-medal--national::after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(105deg,transparent 38%,rgba(255,240,200,.26) 50%,transparent 62%);
+  transform:translateX(-110%);animation:aw-shine 5s ease-in-out 1.2s infinite;
+}
+@keyframes aw-shine{0%{transform:translateX(-110%)}35%,100%{transform:translateX(110%)}}
+.aw-medal__ribbon{
+  position:absolute;top:13px;right:-30px;width:112px;padding:3px 0;transform:rotate(38deg);text-align:center;
+  font-family:var(--font-disp);font-size:9.5px;font-weight:700;letter-spacing:.2em;color:#3A2706;
+  background:linear-gradient(90deg,#D9A441,#FFE9B0 50%,#D9A441);box-shadow:0 2px 8px rgba(0,0,0,.35);
+}
+.aw-medal__wreath{position:relative;flex-shrink:0;display:grid;place-items:center;width:104px;height:104px}
+.aw-medal--national .aw-medal__wreath{width:124px;height:124px}
+.aw-medal__laurel{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 10px rgba(242,194,91,.35))}
+.aw-medal__wreath b{
+  position:relative;transform:translateY(-3px);font-family:var(--font-disp);font-size:46px;font-weight:700;line-height:1;
+  background:linear-gradient(180deg,#FFF6DA,#F2C25B 62%,#C48A35);-webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.aw-medal--national .aw-medal__wreath b{font-size:58px}
+.aw-medal__wreath small{margin-left:2px;font-family:var(--font-sans);font-size:.4em;font-weight:800}
+.aw-medal__txt strong{display:block;font-size:18px;font-weight:800;line-height:1.3;color:var(--d-ink);word-break:keep-all}
+.aw-medal--national .aw-medal__txt strong{font-size:22px}
+.aw-medal__txt span{display:block;margin-top:7px;font-size:14.5px;color:var(--d-ink2)}
+.aw-medal__txt em{font-style:normal;font-weight:800;color:#FFD98A}
+@media(prefers-reduced-motion:reduce){.aw-medal--national::after{animation:none;display:none}}
+
+/* 표지 수상 배지 */
+.pc__awards{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.pc__awards li{display:inline-flex;align-items:center;gap:8px;padding:5px 16px 5px 8px;border-radius:999px;border:1px solid rgba(242,194,91,.35);background:rgba(242,194,91,.08);font-size:14.5px;font-weight:600;color:var(--d-ink)}
+.pc__awards li.is-national{border-color:rgba(242,194,91,.75);background:linear-gradient(90deg,rgba(242,194,91,.26),rgba(242,194,91,.08));box-shadow:0 0 26px -6px rgba(242,194,91,.55)}
+.pc__awards-laurel{width:28px;height:28px}
+.pc__awards b{font-weight:800;color:#FFD98A}
+.ps-intro__nums b{font-variant-numeric:tabular-nums}
 
 /* 역할 — 가로 행: 왼쪽 번호 · 제목(고정 폭), 오른쪽 설명 */
 .ps-rows{display:flex;flex-direction:column;gap:10px}
@@ -817,18 +873,23 @@ html.fixed-canvas .pf-3d{left:0;right:0}
 .psf__lbody .dt-evidence{flex-shrink:0;margin:0}
 
 /* 회고 — 교훈 한 문장을 크게, 배운 점 3칸 */
-.ps-retro{display:flex;flex-direction:column;justify-content:center;gap:18px}
+.ps-retro{display:flex;flex-direction:column;gap:22px}
 .ps-retro__lesson{
-  flex:0 0 auto;display:flex;align-items:center;position:relative;
-  padding:52px 56px 52px 104px;border-radius:12px;border:1px solid var(--c-acc-line);
-  background:linear-gradient(120deg,var(--c-acc-soft),rgba(12,15,29,.8) 70%);
-  font-size:36px;font-weight:700;line-height:1.5;letter-spacing:-.01em;color:var(--d-ink);word-break:keep-all;
+  flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:22px;position:relative;
+  padding:40px 64px 44px 112px;border-radius:12px;border:1px solid var(--c-acc-line);
+  background:radial-gradient(90% 120% at 0% 0%,var(--c-acc-soft),transparent 60%),rgba(12,15,29,.82);
 }
-.ps-retro__lesson::before{content:'\201C';position:absolute;left:36px;top:22px;font-family:Georgia,serif;font-size:96px;line-height:1;color:var(--c-acc-text);opacity:.6}
-.ps-retro__lines{flex-shrink:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:16px}
-.ps-retro__lines li{padding:26px 28px 28px}
-.ps-retro__lines i{font-style:normal;font-family:var(--font-disp);font-size:13px;letter-spacing:.1em;color:var(--c-acc-text)}
-.ps-retro__lines p{margin-top:12px;font-size:17px;line-height:1.85;color:var(--d-ink2)}
+.ps-retro__lesson p{font-size:38px;font-weight:700;line-height:1.5;letter-spacing:-.015em;color:var(--d-ink);word-break:keep-all}
+.ps-retro__lesson>.ps-retro__tag{position:absolute;top:30px;left:40px}
+.ps-retro__lesson::before{content:'\201C';position:absolute;left:38px;top:50%;transform:translateY(-62%);font-family:Georgia,serif;font-size:110px;line-height:1;color:var(--c-acc-text);opacity:.5}
+.ps-retro__tag{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;padding:5px 13px;border-radius:999px;font-size:13.5px;font-weight:700;color:var(--c-acc-text);background:var(--c-acc-soft)}
+.ps-retro__tag--next{color:#7FD8B0;background:rgba(70,190,140,.12)}
+.ps-retro__tag--next svg{font-size:11px}
+.ps-retro__next{flex-shrink:0;display:flex;flex-direction:column;gap:12px}
+.ps-retro__lines{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:16px}
+.ps-retro__lines li{display:flex;gap:18px;padding:26px 30px 28px;border-left:3px solid rgba(70,190,140,.55)!important}
+.ps-retro__lines i{flex-shrink:0;font-style:normal;font-family:var(--font-disp);font-size:22px;font-weight:500;line-height:1.5;color:#7FD8B0}
+.ps-retro__lines p{font-size:18px;line-height:1.8;color:var(--d-ink2);word-break:keep-all}
 .ps-retro>.dt-evidence{flex:0 0 auto;margin:0}
 
 @media(max-width:1023px){
@@ -848,8 +909,13 @@ html.fixed-canvas .pf-3d{left:0;right:0}
   .psf__step,.psf__result,.psf__learned{grid-template-columns:1fr;row-gap:12px;padding:18px 20px}
   .psf__lbody{flex-direction:column;align-items:flex-start;gap:10px}
   .ps-retro__lines{grid-auto-flow:row}
-  .ps-retro__lesson{font-size:23px;padding:28px 24px 28px 64px}
-  .ps-retro__lesson::before{left:18px;font-size:64px}
+  .ps-retro__lesson{padding:72px 24px 28px 64px}
+  .ps-retro__lesson>.ps-retro__tag{top:22px;left:20px}
+  .ps-retro__lesson p{font-size:23px}
+  .ps-retro__lesson::before{left:18px;top:24px;font-size:64px}
+  .ps-intro__awards{flex-direction:column}
+  .ps-intro__side{padding:20px 0 0;border-left:0;border-top:1px solid rgba(255,255,255,.12)}
+  .aw-medal--national .aw-medal__wreath{width:104px;height:104px}
   .pc__demo--phone,.pc__demo--monitor{width:100%;max-width:320px}
   .pc__demo--phone .pf-device{height:520px}
   .pc--phone,.pc--monitor{grid-template-columns:1fr}

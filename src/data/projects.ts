@@ -46,16 +46,25 @@ export interface CoverNumber {
   value: string
   label: string
 }
+/** 수상 — 메달 카드로 표시 (national: 전국 단위라 더 크게 강조) */
+export interface CoverAward {
+  rank: string
+  title: string
+  detail: string
+  national?: boolean
+}
 export interface ProjectCoverData {
   kicker: string
   catch: string
   facts: { k: string; v: string }[]
   story: [CoverStory, CoverStory]
-  result: { numbers: CoverNumber[]; notes: string[]; award?: string }
+  result: { numbers: CoverNumber[]; notes: string[]; award?: string; awards?: CoverAward[] }
 }
 
 /** 회고 — 배움 몇 줄 + 마지막에 굵게 쓰는 교훈 한 문장 (레퍼런스 노트 형식) */
 export interface Retro {
+  lessonLabel: string
+  linesLabel: string
   lines: string[]
   lesson: string
   link?: Evidence
@@ -174,8 +183,10 @@ export const project1 = {
   ] as Trouble[],
   /* 회고 — 트러블슈팅에서 안 한 이야기: 아쉬운 점과 다시 한다면 바꿀 것 (Refresh Token 미저장은 AuthService · JwtTokenProvider 코드로 확인) */
   retro: {
+    lessonLabel: '아쉬운 점',
+    linesLabel: '다시 만든다면',
     lines: [
-      '다시 만든다면 Refresh Token을 **Redis에 저장**해 로그아웃과 탈퇴 때 지우고, 재발급할 때마다 새 토큰으로 바꾸겠습니다.',
+      'Refresh Token을 **Redis에 저장**해 로그아웃과 탈퇴 때 지우고, 재발급할 때마다 새 토큰으로 바꾸겠습니다.',
       'DB를 먼저 만들고 API를 나중에 설계해 수정이 늘었습니다. 다음에는 **API 명세를 먼저 합의한 뒤** ERD를 맞추겠습니다.',
     ],
     lesson: 'Refresh Token을 서버에 저장하지 않아, 로그아웃하거나 탈퇴해도 이미 발급된 토큰을 무효화할 수 없는 구조로 남았습니다.',
@@ -211,11 +222,11 @@ export const project2 = {
       },
     ],
     result: {
-      numbers: [
-        { value: '1위', label: '본선 · 11팀' },
-        { value: '3위', label: '전국 전시발표회 · 117팀' },
-        { value: '2초', label: '시연 기준 발화 → 자막 · 음성' },
+      awards: [
+        { rank: '3위', title: '전국 전시발표회', detail: '전국 117팀 중', national: true },
+        { rank: '1위', title: '본선 자율 프로젝트', detail: '본선 11팀 중' },
       ],
+      numbers: [{ value: '2초', label: '시연 기준 발화 → 자막, 음성' }],
       notes: ['최종 시연에서 발화 뒤 **2초 안에 자막과 음성**이 나오는 것 확인'],
       award: '삼성청년SW·AI아카데미 · 2026',
     },
@@ -295,8 +306,10 @@ export const project2 = {
   ] as Trouble[],
   /* 회고 — 트러블슈팅에서 안 한 이야기: per-user 설치의 대가(symlink → copy, 언인스톨 잔여 캐시). 근거: 커밋 e960089 · 32a0348, 설치 문서 */
   retro: {
+    lessonLabel: '선택의 대가',
+    linesLabel: '그래서 보완한 것',
     lines: [
-      '그래서 권장 여유 공간을 **35GB로 안내**하고, 설치 마법사와 첫 실행 때 디스크를 미리 검사하게 했습니다.',
+      '권장 여유 공간을 **35GB로 안내**하고, 설치 마법사와 첫 실행 때 디스크를 미리 검사하게 했습니다.',
       '기본 제거 과정으로는 14GB 모델 캐시가 남아, **언인스톨 때 데이터도 지울지 묻는 단계**를 추가했습니다.',
     ],
     lesson: '권한 없이 모델을 받으려고 symlink를 파일 복사로 바꾸면서, 모델이 차지하는 디스크가 약 2배(14GB → 28GB)로 늘었습니다.',
