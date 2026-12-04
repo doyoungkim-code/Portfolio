@@ -323,11 +323,11 @@ function ProjectSlides({ p, variant, diagrams, headlines }: { p: Project; varian
         <TechGrid tech={p.tech} why={p.why} />
       </Slide>
 
-      <Slide {...s} slug="flow" chapter="flow" sub="데이터 플로우" headline={diagrams.asides.flow.lead}>
+      <Slide {...s} slug="flow" chapter="flow" sub="데이터 플로우 1 / 2" headline={diagrams.asides.flow.lead}>
         <Diagram aside={diagrams.asides.flow}>{diagrams.flow}</Diagram>
       </Slide>
 
-      <Slide {...s} slug="seq" chapter="flow" sub="시퀀스" headline={diagrams.asides.seq.lead}>
+      <Slide {...s} slug="seq" chapter="flow" sub="시퀀스 2 / 2" headline={diagrams.asides.seq.lead}>
         <Diagram aside={diagrams.asides.seq}>{diagrams.seq}</Diagram>
       </Slide>
 
@@ -391,7 +391,7 @@ const SSABREE_ASIDES: DeepDiagrams['asides'] = {
     groups: [
       { items: [
         ['01–02', '**연결** — Nginx가 Upgrade 헤더를 넘겨 /ws-stomp로 WebSocket 연결'],
-        ['03–04', '**인증** — CONNECT 헤더의 JWT를 ChannelInterceptor에서 검증'],
+        ['03–04', '**인증** — ChannelInterceptor를 구현한 StompHandler가 CONNECT 헤더의 JWT 검증'],
         ['05', '**구독** — 폰 B는 자기 전용 토픽 /topic/user/{B}/chat/7을 구독'],
         ['06–07', '**전송** — 폰 A는 REST로 보내고, 서버가 방 참여 검증 · 저장'],
         ['08', '**수신** — 멤버별 토픽으로 전달해 "내 메시지" 여부를 서버가 계산'],

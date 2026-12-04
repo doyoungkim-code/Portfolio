@@ -30,7 +30,7 @@ export const mainSkills: SkillArea[] = [
     tags: ['Spring Security · JWT', 'WebSocket STOMP', 'FCM · @Async'],
     can: [
       'Spring Boot로 인증 · 게시판 · 실시간 채팅 · 팀 매칭 · 푸시 API를 구현해 스토어에 출시했습니다.',
-      'Spring Security 필터 체인에 JWT Access · Refresh 인증을 붙이고, Mattermost 본인 인증과 Redis TTL로 교육생만 가입하게 했습니다.',
+      'Access Token은 Spring Security 필터에서, Refresh Token은 재발급 API에서 검증하는 JWT 인증을 구현하고, Mattermost 본인 인증과 Redis TTL로 교육생만 가입하게 했습니다.',
     ],
     proof: { text: '싸브리타임 · 담당 API, 스토어 출시', href: '#sl-p1-roles' },
   },
@@ -64,7 +64,7 @@ export const subSkills: SkillArea[] = [
     area: 'Python · FastAPI',
     level: 'used',
     keys: ['python', 'fastapi'],
-    can: ['FastAPI로 초대 링크 · 강의자 접근 제한 · 자막 저장 · 설치 API를 구현했습니다.'],
+    can: ['FastAPI로 수강자 초대 링크 · 강의자 접근 제한 · 자막 저장 · 설치 API를 구현했습니다.'],
   },
   {
     area: 'C / C++',

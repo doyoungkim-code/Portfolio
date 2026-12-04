@@ -108,7 +108,7 @@ export const project1 = {
       '앱 시작 — 스플래시와 로그인 화면입니다',
       '홈 대시보드 — 인사말 · D-Day · 모집 배너 · 식단 · 게시판을 보여 줍니다',
       '게시판 — Hot 게시글 · 투표 · 좋아요 · 댓글/대댓글을 지원합니다',
-      'AI 콘텐츠 검열 — 부적절한 글은 싸피봇(Gemini)이 블라인드합니다',
+      'AI 콘텐츠 검열(팀원 구현) — 부적절한 글은 싸피봇(Gemini)이 블라인드합니다',
       '그룹 매칭 — 스터디 모집글을 보고 포트폴리오와 함께 지원합니다',
       '실시간 수락 — 스터디장이 수락하면 내 폰에 FCM 푸시가 도착합니다',
       '실시간 쪽지 — WebSocket(STOMP) 채팅으로 상대 메시지가 바로 도착합니다',
@@ -127,9 +127,9 @@ export const project1 = {
   ] as Shot[],
   retroUrl: 'https://dyomyo.tistory.com/118',
   roles: [
-    { no: '01', title: '인증/인가', desc: '**JWT Access(30분) + Refresh(1년)** 이중 토큰과 Spring Security 필터 체인을 구성했습니다. 교육생 명단과 대조한 뒤 Mattermost DM으로 6자리 코드를 보내 **Redis에 3분 TTL**로 저장하고, 확인되면 30분짜리 인증 완료 표시가 있을 때만 가입할 수 있게 했습니다.', evidence: [{ label: '인증 코드', url: `${SSABREE_SRC}/auth/service/MattermostAuthService.java#L83` }, { label: '가입 전 확인', url: `${SSABREE_SRC}/member/service/MemberService.java#L130` }] },
+    { no: '01', title: '인증/인가', desc: '**JWT Access(30분) · Refresh(1년)** 토큰을 발급하고, Access Token은 **Spring Security 필터에서 요청마다**, Refresh Token은 **재발급 API에서 따로** 검증했습니다. 가입은 교육생 명단과 대조하는 **Mattermost 본인 인증**을 통과해야만 가능하게 했습니다(흐름은 05-1).', evidence: [{ label: '인증 코드', url: `${SSABREE_SRC}/auth/service/MattermostAuthService.java#L83` }, { label: '가입 전 확인', url: `${SSABREE_SRC}/member/service/MemberService.java#L130` }] },
     { no: '02', title: '게시판 · 검색', desc: 'CRUD · 좋아요 · 스크랩 · 투표, **커서 기반 페이지네이션**, 인기 검색어(검색 기록 집계)를 구현했습니다.' },
-    { no: '03', title: '실시간 채팅', desc: '**WebSocket STOMP** 채팅 서버를 만들고, STOMP CONNECT 때 **ChannelInterceptor(StompHandler)에서 JWT를 검증**했습니다.', evidence: [{ label: 'JWT 검증', url: `${SSABREE_SRC}/chat/handler/StompHandler.java#L43-L61` }] },
+    { no: '03', title: '실시간 채팅', desc: '**WebSocket STOMP** 채팅 서버를 만들고, STOMP CONNECT 때 **ChannelInterceptor를 구현한 StompHandler에서 JWT를 검증**했습니다.', evidence: [{ label: 'JWT 검증', url: `${SSABREE_SRC}/chat/handler/StompHandler.java#L43-L61` }] },
     { no: '04', title: '팀/스터디 매칭', desc: '**생성 → 모집 → 운영 → 종료** 생명주기 API와 지원/수락/거절, Task 관리를 구현했습니다.' },
     { no: '05', title: 'FCM 푸시', desc: 'Firebase Admin SDK를 연동해 이벤트별 푸시를 **@Async로 비동기 전송**했습니다.', evidence: [{ label: '푸시 전송', url: `${SSABREE_SRC}/notification/service/FCMService.java#L19` }] },
     { no: '06', title: 'DB 설계 (공동)', desc: '**ERD를 1~3차까지 반복**해 15개 이상의 엔티티를 설계했습니다. 댓글 Soft Delete(트리 보존), 포트폴리오 CRUD와 solved.ac 연동도 맡았습니다.' },
@@ -143,7 +143,7 @@ export const project1 = {
   tech: [
     { no: '01', title: 'PostgreSQL', desc: '팀이 함께 정했습니다. 게시글 · 댓글 · 팀 · 채팅처럼 **서로 참조하는 데이터가 많아 조인이 많은 쿼리**를 다루기 좋다고 봤고, 시간순으로 쌓이는 데이터를 **날짜 · 시간 함수로 조회하기 편한 점**도 고려했습니다.' },
     { no: '02', title: 'Redis', desc: '회원가입 인증 코드(3분) · 인증 완료 표시(30분)처럼 **잠깐만 유효한 값을 TTL로 저장**해 만료 처리를 Redis에 맡겼습니다. 덕분에 DB에 만료 시각 컬럼이나 정리 작업을 따로 둘 필요가 없었습니다.', evidence: [{ label: 'TTL 저장', url: `${SSABREE_SRC}/auth/service/MattermostAuthService.java#L107-L117` }] },
-    { no: '03', title: 'WebSocket STOMP', desc: '**Polling 대신 구독**으로 새 메시지를 즉시 받습니다. 전송은 REST로 받아 방 참여 검증 · 저장을 한 곳에서 처리한 뒤, **멤버마다 /topic/user/{id}/chat/{roomId}로 따로 보내** "내 메시지" 여부를 서버가 계산하게 했습니다. 연결 시 JWT는 ChannelInterceptor에서 검증하고, WebSocket이 막힌 환경을 위해 SockJS 폴백을 두었습니다.', evidence: [{ label: '설정', url: `${SSABREE_SRC}/global/config/WebSocketConfig.java#L32` }, { label: '멤버별 전송', url: `${SSABREE_SRC}/chat/service/ChatService.java#L184-L204` }] },
+    { no: '03', title: 'WebSocket STOMP', desc: '**Polling 대신 구독**으로 새 메시지를 즉시 받습니다. 전송은 REST로 받아 방 참여 검증 · 저장을 한 곳에서 처리한 뒤, **멤버마다 /topic/user/{id}/chat/{roomId}로 따로 보내** "내 메시지" 여부를 서버가 계산하게 했습니다. 연결 시 JWT는 ChannelInterceptor를 구현한 StompHandler에서 검증하고, WebSocket이 막힌 환경을 위해 SockJS 폴백을 두었습니다.', evidence: [{ label: '설정', url: `${SSABREE_SRC}/global/config/WebSocketConfig.java#L32` }, { label: '멤버별 전송', url: `${SSABREE_SRC}/chat/service/ChatService.java#L184-L204` }] },
   ] as RowItem[],
   troubles: [
     {
@@ -159,7 +159,7 @@ export const project1 = {
       problem: '처음 soft delete였던 탈퇴를 완전 삭제로 바꾸자 FK 오류가 4일간 이어졌습니다(출시 전).',
       cause: '팀 리더 · 게시글 · 댓글 · 팀 소속이 지워진 회원을 계속 참조하고 있었습니다.',
       options: '탈퇴한 뒤에도 개인 정보가 남는 부담과, 기존 데이터가 회원을 참조하는 관계를 함께 따져 계정을 완전 삭제하기로 했습니다.',
-      decision: '**계정은 완전 삭제**하고, 게시글 · 댓글은 soft delete로 남기되 **작성자를 비워 "탈퇴한 회원"으로 표시**했습니다. 리더가 탈퇴한 팀은 리더를 null로 처리했습니다.',
+      decision: '**활동 중인 팀 · 스터디가 있으면 탈퇴를 막고**, 그 외에는 **계정을 완전 삭제**했습니다. 게시글 · 댓글은 soft delete 처리하고 **작성자 연결만 끊어** 댓글 트리를 보존했습니다. 좋아요 · 스크랩 · 채팅 · 포트폴리오 · 알림 등 회원 데이터는 삭제하고, 리더였던 팀 · 스터디는 리더를 null로 처리했습니다.',
       result: '출시 후 운영하는 동안 **탈퇴로 생긴 오류가 없었습니다**.',
       learned: '탈퇴 하나에 게시글뿐 아니라 댓글 · 팀 소속 · 팀 리더까지 얽혀 있었습니다. 이후에는 데이터를 바꾸기 전에 다른 도메인에서 어떻게 참조되는지부터 확인합니다.',
       evidence: [{ label: '탈퇴 처리 코드', url: `${SSABREE_SRC}/member/service/MemberService.java#L273-L361` }],
@@ -167,8 +167,8 @@ export const project1 = {
     {
       title: 'Jackson 3 + Redis 직렬화 연쇄 장애',
       problem: 'Redis 직렬화 설정이 전부 깨졌습니다.',
-      cause: 'Spring Boot 4.0이 Jackson 3을 강제하면서 패키지가 바뀌었습니다. 너무 최신 버전이라 AI 도구의 도움도 제한적이었습니다.',
-      solution: '**에러 로그를 추적해** Jackson 3 전환으로 직렬화 설정이 깨진 것을 확인했습니다. 팀원과 함께 **GenericJacksonJsonRedisSerializer**로 교체해 @class 필드로 타입 정보를 보존하도록 바꿨습니다.',
+      cause: 'Spring Boot 4.0이 Jackson 3을 기본으로 쓰면서 패키지가 com.fasterxml.jackson에서 tools.jackson으로 바뀌어, 기존 직렬화 설정이 맞지 않게 되었습니다. 너무 최신 버전이라 참고 자료와 AI 도구의 도움도 제한적이었습니다.',
+      solution: '**에러 로그를 추적해** Jackson 3 전환으로 직렬화 설정이 깨진 것을 확인했습니다. 팀원과 함께 Jackson 3 JsonMapper에 **default typing(NON_FINAL)을 켜서** 역직렬화에 필요한 타입 정보(@class)를 JSON에 함께 저장하게 하고, 이를 **GenericJacksonJsonRedisSerializer**에 넘겼습니다.',
       result: '역직렬화 오류가 사라지고 Redis 캐시가 정상으로 돌아왔습니다.',
       evidence: [{ label: '직렬화 설정', url: `${SSABREE_SRC}/global/config/CacheConfig.java#L41` }],
     },
@@ -246,16 +246,16 @@ export const project2 = {
     { src: 'images/translate-2.png', alt: '번역의 민족 화면 2' },
   ] as Shot[],
   roles: [
-    { no: '01', title: 'Electron 배포 파이프라인', desc: '**PyInstaller → electron-builder → Inno Setup** 3단계로 패키징했습니다. 강의실 PC를 고려해 **관리자 권한 없는 per-user 설치**와 디스크 용량 사전 체크를 넣었습니다. 설치 파일 제작에는 Claude Code를 썼고, 결과는 테스트로 확인했습니다.' },
+    { no: '01', title: 'Electron 배포 파이프라인', desc: '**PyInstaller → electron-builder → Inno Setup** 3단계 패키징 파이프라인을 만들었습니다(도구별 이유는 기술 선정). 설치 스크립트 작성에는 Claude Code를 썼고, 결과는 강의실 PC에 직접 설치해 확인했습니다.' },
     { no: '02', title: '설치 · 모델 다운로드 과정', desc: '13~14GB 모델을 첫 실행 때 내려받는 과정을 만들었습니다. FastAPI에 **디스크 여유 공간 확인 · 다운로드 시작 API**를 두고, 진행률 측정과 오류 처리를 다듬어 **비개발자도 끝까지 설치할 수 있게** 했습니다.' },
-    { no: '03', title: 'FastAPI 백엔드', desc: '수강자 **초대 링크 API**(강의자 PC의 LAN IP 조회 · Windows 방화벽 규칙 자동 등록), **강의자 역할 접근 제한**(강의자 PC 자신에서만 접속 허용 · 중복 연결 거부), **강의 자막 자동 저장 · 다운로드 API**를 구현했습니다.', evidence: [{ label: '초대 링크', url: `${BUNMIN_COMMIT}/ac2047806a1fbaa5a1f7e5fc22abfb8616ee844a` }, { label: '접근 제한', url: `${BUNMIN_COMMIT}/41b5fa35ecef42a1e9067e2d1f183df1f3fb2772` }, { label: '자막 저장', url: `${BUNMIN_COMMIT}/06043bf664ad9acd50b301bb06314a4de724d0e8` }] },
+    { no: '03', title: 'FastAPI 백엔드', desc: '수강자 **초대 링크 API**(강의자 PC의 LAN IP 조회, 방화벽 허용 규칙 등록 시도 — 권한이 없으면 수동 추가 안내), **강의자 역할 접근 제한**(WebSocket 접속 주소가 127.0.0.1 · ::1일 때만 허용, 중복 연결 거부), **강의 자막 자동 저장 · 다운로드 API**를 구현했습니다.', evidence: [{ label: '초대 링크', url: `${BUNMIN_COMMIT}/ac2047806a1fbaa5a1f7e5fc22abfb8616ee844a` }, { label: '접근 제한', url: `${BUNMIN_COMMIT}/41b5fa35ecef42a1e9067e2d1f183df1f3fb2772` }, { label: '자막 저장', url: `${BUNMIN_COMMIT}/06043bf664ad9acd50b301bb06314a4de724d0e8` }] },
     { no: '04', title: '팀장 · 협업', desc: '기업 요구사항 명세와 일정을 관리했습니다. AI · Frontend · Backend 결과물을 **하나의 설치본으로 합치는 통합 과정과 역할 분담을 조율**했습니다.' },
   ] as RowItem[],
   /* 기술 선정 — Electron은 본인 경험, PyInstaller · Inno Setup은 저장소 설치 문서 · installer.iss 기준 */
   tech: [
     { no: '01', title: 'Electron', desc: '혼자 스케줄러 앱을 만들며 익힌 Electron을 팀 프로젝트에 적용했습니다. 팀이 만든 **웹 화면을 데스크톱 앱으로 감싸고**, Python 백엔드 실행 파일을 앱 안에 함께 넣어(extraResources) **하나의 프로그램으로 실행**되게 했습니다.' },
     { no: '02', title: 'PyInstaller', desc: '강의실 PC에 **Python 실행 환경을 따로 설치하지 않도록** FastAPI 백엔드와 의존성을 실행 파일 하나로 묶었습니다.' },
-    { no: '03', title: 'Inno Setup', desc: 'electron-builder 기본 설치본(NSIS)은 **32비트 메모리 매핑(mmap) 한계로 4GB가 넘는 설치 데이터를 압축하지 못해** Inno Setup으로 전환했습니다. 관리자 권한 없는 per-user 설치(PrivilegesRequired=lowest)와 설치 전 디스크 여유 공간 검사를 설치 스크립트로 구현했습니다.' },
+    { no: '03', title: 'Inno Setup', desc: '4GB가 넘는 설치 데이터를 electron-builder 기본 설치본(NSIS)으로 빌드하면 **mmap 오류로 압축에 실패**해 Inno Setup으로 전환했습니다. 관리자 권한 없는 per-user 설치(PrivilegesRequired=lowest)와 설치 전 디스크 여유 공간 검사를 설치 스크립트로 구현했습니다.' },
   ] as RowItem[],
   why: [
     { no: '—', title: 'per-user 설치', desc: '실제 강의실 PC에 **관리자 권한이 없어서**, 권한 없이 설치되는 사용자 단위 설치를 택했습니다.' },
@@ -273,8 +273,8 @@ export const project2 = {
     {
       title: '개발 환경에선 되던 AI 기능이 설치본에서 멈춤',
       problem: '개발 PC에서는 되던 마이크 인식 · 음성 인식 · TTS가 패키징된 설치본에서만 동작하지 않았습니다.',
-      cause: '원인은 세 가지였습니다. 설치본은 화면을 **file://로 열어** Chromium이 보안 컨텍스트로 보지 않고 **마이크(getUserMedia)를 막았습니다**. PyInstaller는 **VAD 모델(silero_vad) · TTS 발음 데이터(espeak-ng-data)를 빠뜨렸고**, 설치 때 가중치 없이 **빈 폴더만 남은 모델 디렉토리를 정상 모델로 인식**했습니다.',
-      solution: '백엔드 /health 응답을 기다린 뒤 **http://127.0.0.1로 화면을 열도록** 바꾸고, PyInstaller spec에 **빠진 데이터 파일을 추가**했습니다. 모델 폴더는 **가중치 파일이 있을 때만 쓰도록** 검사했습니다. 이후 다른 PC에 설치해 확인하는 단계를 배포 절차에 넣었습니다.',
+      cause: '원인은 세 가지였습니다. 설치본은 화면을 **file://로 열었고 마이크 권한 요청을 처리하는 코드도 없어** 마이크(getUserMedia)가 동작하지 않았습니다. PyInstaller는 **VAD 모델(silero_vad) · TTS 발음 데이터(espeak-ng-data)를 빠뜨렸고**, 설치 때 가중치 없이 **빈 폴더만 남은 모델 디렉토리를 정상 모델로 인식**했습니다.',
+      solution: '백엔드 /health 응답을 기다린 뒤 **백엔드가 서빙하는 http://127.0.0.1로 화면을 열고**, Electron 세션에 **마이크 권한 허용 핸들러**를 넣었습니다. PyInstaller spec에는 **빠진 데이터 파일을 추가**하고, 모델 폴더는 **가중치 파일(.safetensors · .bin · .onnx 등)이 하나라도 있을 때만** 쓰도록 검사했습니다. 이후 다른 PC에 설치해 확인하는 단계를 배포 절차에 넣었습니다.',
       result: '설치본에서도 마이크 · 음성 인식 · TTS가 정상 동작했습니다.',
       evidence: [
         { label: '마이크 · 화면 로드', url: `${BUNMIN_COMMIT}/a398c662208e6ca9ab73f0acd70d4b5092a11e68` },
