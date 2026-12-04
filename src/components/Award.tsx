@@ -2,55 +2,68 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { animate, useInView } from 'framer-motion'
 import type { CoverAward } from '../data/projects'
 
-/** 월계관 — 원호를 따라 잎을 배치한 SVG (왼쪽 가지를 그리고 좌우 반전으로 오른쪽 가지) */
-export function Laurel({ className }: { className?: string }) {
-  const gid = useId().replace(/:/g, '')
-  const cx = 60, cy = 62, r = 46
-  const leaves: { x: number; y: number; rot: number; s: number }[] = []
-  const N = 8
-  for (let i = 0; i < N; i++) {
-    const t = i / (N - 1)
-    const deg = 112 + t * 128 // 아래(왼쪽 아래)에서 위(왼쪽 위)로
-    const rad = (deg * Math.PI) / 180
-    leaves.push({ x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad), rot: deg + 90 - 28, s: 1 - t * 0.35 })
-  }
-  const branch = (
-    <g>
-      <path
-        d={`M ${cx + r * Math.cos((108 * Math.PI) / 180)} ${cy + r * Math.sin((108 * Math.PI) / 180)} A ${r} ${r} 0 0 1 ${cx + r * Math.cos((242 * Math.PI) / 180)} ${cy + r * Math.sin((242 * Math.PI) / 180)}`}
-        fill="none" stroke={`url(#${gid})`} strokeWidth="1.6" strokeLinecap="round"
-      />
-      {leaves.map((l, i) => (
-        <ellipse key={i} cx={0} cy={0} rx={3.6 * l.s} ry={9.5 * l.s} fill={`url(#${gid})`}
-          transform={`translate(${l.x} ${l.y}) rotate(${l.rot}) translate(0 -6)`} />
-      ))}
-    </g>
-  )
+type Tone = 'gold' | 'silver' | 'bronze'
+const TONES: Record<Tone, { hi: string; mid: string; lo: string; edge: string; ink: string }> = {
+  gold: { hi: '#FFF4CC', mid: '#F2C25B', lo: '#B7832C', edge: '#8F6420', ink: '#7A5212' },
+  silver: { hi: '#FFFFFF', mid: '#D3D8E2', lo: '#8E96A6', edge: '#6B7383', ink: '#4E5563' },
+  bronze: { hi: '#FFE1C2', mid: '#DE9858', lo: '#9A5A2A', edge: '#74401B', ink: '#5E3213' },
+}
+export const toneOf = (rank: string): Tone => (rank.startsWith('1') ? 'gold' : rank.startsWith('2') ? 'silver' : 'bronze')
+
+/** 리본 달린 메달 — 위: V자 리본 두 줄, 아래: 테두리 있는 원판과 순위 숫자 */
+export function MedalIcon({ rank, className, label = true }: { rank: string; className?: string; label?: boolean }) {
+  const id = useId().replace(/:/g, '')
+  const t = TONES[toneOf(rank)]
+  const m = rank.match(/^(\d+)(.*)$/)
   return (
-    <svg className={className} viewBox="0 0 120 120" aria-hidden>
+    <svg className={className} viewBox="0 0 100 132" aria-hidden>
       <defs>
-        <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#FFE9B0" />
-          <stop offset=".55" stopColor="#F2C25B" />
-          <stop offset="1" stopColor="#B9852E" />
+        <linearGradient id={`${id}d`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor={t.hi} />
+          <stop offset=".5" stopColor={t.mid} />
+          <stop offset="1" stopColor={t.lo} />
+        </linearGradient>
+        <linearGradient id={`${id}i`} x1="1" y1="1" x2="0" y2="0">
+          <stop offset="0" stopColor={t.hi} />
+          <stop offset=".55" stopColor={t.mid} />
+          <stop offset="1" stopColor={t.lo} />
+        </linearGradient>
+        <linearGradient id={`${id}r`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#2F4FD8" />
+          <stop offset="1" stopColor="#1C2F8C" />
+        </linearGradient>
+        <linearGradient id={`${id}q`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#E0484F" />
+          <stop offset="1" stopColor="#8E1F2A" />
         </linearGradient>
       </defs>
-      {branch}
-      <g transform="translate(120 0) scale(-1 1)">{branch}</g>
+      {/* 리본 */}
+      <path d="M20 0 H44 L62 60 L44 66 Z" fill={`url(#${id}r)`} />
+      <path d="M80 0 H56 L38 60 L56 66 Z" fill={`url(#${id}q)`} />
+      <path d="M27 0 H33 L50 58 L47 60 Z" fill="rgba(255,255,255,.22)" />
+      <path d="M73 0 H67 L50 58 L53 60 Z" fill="rgba(255,255,255,.18)" />
+      {/* 고리 */}
+      <rect x="40" y="55" width="20" height="9" rx="3" fill={t.lo} stroke={t.edge} strokeWidth="1" />
+      {/* 원판 */}
+      <circle cx="50" cy="96" r="34" fill={`url(#${id}d)`} stroke={t.edge} strokeWidth="1.5" />
+      <circle cx="50" cy="96" r="30.5" fill="none" stroke={t.edge} strokeOpacity=".55" strokeWidth="1.2" strokeDasharray="1.4 2.2" />
+      <circle cx="50" cy="96" r="26" fill={`url(#${id}i)`} stroke={t.edge} strokeOpacity=".6" strokeWidth="1" />
+      <ellipse cx="40" cy="82" rx="11" ry="5" fill="#fff" opacity=".35" transform="rotate(-30 40 82)" />
+      {label && m && (
+        <text x="50" y="108" textAnchor="middle" className="aw-medal__num" fill={t.ink}>
+          {m[1]}<tspan fontSize="13" dx="1">{m[2]}</tspan>
+        </text>
+      )}
     </svg>
   )
 }
 
-/** 메달 카드 — 월계관 안에 순위, 아래에 대회 · 규모 */
+/** 메달 카드 — 리본 메달, 옆에 대회 · 규모 */
 export function Medal({ a }: { a: CoverAward }) {
-  const m = a.rank.match(/^(\d+)(.*)$/)
   return (
-    <div className={`aw-medal${a.national ? ' aw-medal--national' : ''}`}>
+    <div className={`aw-medal aw-medal--${toneOf(a.rank)}${a.national ? ' aw-medal--national' : ''}`}>
       {a.national && <span className="aw-medal__ribbon">NATIONAL</span>}
-      <div className="aw-medal__wreath">
-        <Laurel className="aw-medal__laurel" />
-        <b>{m ? m[1] : a.rank}<small>{m?.[2]}</small></b>
-      </div>
+      <MedalIcon rank={a.rank} className="aw-medal__icon" />
       <div className="aw-medal__txt">
         <strong>{a.title}</strong>
         <span>{a.detail} <em>{a.rank}</em></span>
