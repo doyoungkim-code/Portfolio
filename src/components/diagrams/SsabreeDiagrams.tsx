@@ -8,7 +8,7 @@ export function SsabreeArch() {
   const S = { w: 56, d: 40, h: 28 }
   const C = { w: 56, d: 40, h: 20 }
   return (
-    <Diagram w={760} h={526}>
+    <Diagram w={760} h={526} fit>
       <IsoScene
         origin={[380, 140]}
         plates={[{ x: 0, y: 0, w: 320, d: 320, label: 'AWS EC2 · DOCKER COMPOSE — 팀원 구축 · 운영' }]}
@@ -57,7 +57,7 @@ export function SsabreeFlow() {
   /* 두 줄이 y축(왼쪽 아래 방향)으로 흐른다 — 상자 라벨은 왼쪽(빈 공간), 경로 라벨은 오른쪽 */
   const row = (x: number, i: number) => ({ x, y: 20 + i * 130, ...S })
   return (
-    <Diagram w={880} h={480}>
+    <Diagram w={880} h={480} fit>
       <IsoScene
         origin={[520, 30]}
         plates={[{ x: 0, y: 0, w: 360, d: 470, label: '' }]}

@@ -6,7 +6,7 @@ import { IsoScene } from './iso'
 export function BunminArch() {
   const S = { w: 56, d: 40, h: 28 }
   return (
-    <Diagram w={960} h={626}>
+    <Diagram w={960} h={626} fit>
       <IsoScene
         origin={[500, 160]}
         plates={[{ x: 0, y: 0, w: 400, d: 400, label: '강의자 PC 한 대 — 온디바이스 (서버 없음) · 목표 2초 이내 실시간 번역' }]}
@@ -52,7 +52,7 @@ export function BunminFlow() {
   /* 두 줄이 y축(왼쪽 아래 방향)으로 흐른다 — 상자 라벨은 왼쪽(빈 공간), 경로 라벨은 오른쪽 */
   const row = (x: number, i: number) => ({ x, y: 20 + i * 130, ...S })
   return (
-    <Diagram w={1000} h={530}>
+    <Diagram w={1000} h={530} fit>
       <IsoScene
         origin={[640, 30]}
         plates={[{ x: 0, y: 0, w: 360, d: 600, label: '' }]}

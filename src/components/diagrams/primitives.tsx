@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { IsoBox } from './iso'
 import type { IsoBoxSpec } from './iso'
@@ -7,9 +8,41 @@ import type { IsoBoxSpec } from './iso'
    좌표는 viewBox 단위(디자인 px). 색은 CSS(.dg-*)에서 관리.
    ───────────────────────────────────────────────────────── */
 
-export function Diagram({ w, h, children }: { w: number; h: number; children: ReactNode }) {
+/** fit: 그려진 내용의 실제 경계에 맞춰 viewBox를 잘라, 칸 안에서 그림이 최대한 크게 보이게 한다 */
+export function Diagram({ w, h, fit, children }: { w: number; h: number; fit?: boolean; children: ReactNode }) {
+  const ref = useRef<SVGGElement>(null)
+  const [vb, setVb] = useState(`0 0 ${w} ${h}`)
+  useLayoutEffect(() => {
+    if (!fit) return
+    const measure = () => {
+      const g = ref.current
+      if (!g) return
+      /* 호버 캡션은 경계 계산에서 빼고, 그림 바로 아래 전용 줄(가운데)로 옮긴다 — 어떤 그림과도 겹치지 않게 */
+      const cap = g.querySelector<SVGGElement>('.iso-caption')
+      if (cap) cap.style.display = 'none'
+      const b = g.getBBox()
+      if (cap) cap.style.display = ''
+      if (!b.width || !b.height) return
+      const text = cap?.querySelector('text')
+      const scene = cap?.closest('.iso-scene') as SVGGElement | null
+      let extra = 0
+      if (text && scene) {
+        const m = scene.transform.baseVal.consolidate()?.matrix
+        const ox = m?.e ?? 0
+        const oy = m?.f ?? 0
+        text.setAttribute('x', String(b.x + b.width / 2 - ox))
+        text.setAttribute('y', String(b.y + b.height + 22 - oy))
+        text.setAttribute('text-anchor', 'middle')
+        extra = 26
+      }
+      const pad = 14
+      setVb(`${Math.floor(b.x - pad)} ${Math.floor(b.y - pad)} ${Math.ceil(b.width + pad * 2)} ${Math.ceil(b.height + pad * 2 + extra)}`)
+    }
+    measure()
+    document.fonts?.ready.then(measure)
+  }, [fit])
   return (
-    <svg className="dg" viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="xMinYMin meet" role="img" aria-label="다이어그램">
+    <svg className="dg" viewBox={vb} preserveAspectRatio="xMidYMid meet" role="img" aria-label="다이어그램">
       <defs>
         <marker id="dg-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
           <path d="M0,0 L10,5 L0,10 z" className="dg-arrowhead" />
@@ -31,7 +64,7 @@ export function Diagram({ w, h, children }: { w: number; h: number; children: Re
         <filter id="dg-blur" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="3" /></filter>
         <filter id="dg-blur-lg" x="-40%" y="-80%" width="180%" height="260%"><feGaussianBlur stdDeviation="9" /></filter>
       </defs>
-      {children}
+      <g ref={ref}>{children}</g>
     </svg>
   )
 }
@@ -150,7 +183,7 @@ export function Seq({ w, actors, messages, rowH = 42 }: SeqProps) {
   const actCls = (i: number) => `dg-act${actors[i].mine ? ' dg-act--mine' : ''}`
 
   return (
-    <Diagram w={w} h={h}>
+    <Diagram w={w} h={h} fit>
       {/* 본인 담당 액터 열은 은은한 세로 밴드로 */}
       {actors.map((a, i) => a.mine && (
         <rect key={`band${i}`} className="dg-seqcol" x={xs[i] - 34} y={96} width={68} height={h - 104} rx={6} />

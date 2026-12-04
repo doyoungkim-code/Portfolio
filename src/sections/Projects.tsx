@@ -126,10 +126,9 @@ function Slide({ p, slug, chapter, headline, sub, variant, children }: SlideProp
           <p className="ps__where">
             <span className={'titleKr' in p && p.titleKr ? 'kr' : undefined}>{p.title}</span>
             <i>{String(no + 1).padStart(2, '0')}</i>
-            {CHAPTERS[no].label}
-            {sub && <em>{sub}</em>}
           </p>
-          <h2 className="ps__headline">{headline}</h2>
+          <h2 className="ps__title">{CHAPTERS[no].label}{sub && <em>{sub}</em>}</h2>
+          <p className="ps__headline">{headline}</p>
         </header>
         <div className="ps__body">{children}</div>
       </div>
@@ -171,22 +170,24 @@ function Diagram({ children, aside }: { children: ReactNode; aside: DiagramAside
   )
 }
 
-/** 번호 · 제목 · 설명 카드 묶음 */
-function Cards({ items, cols }: { items: RowItem[]; cols: 2 | 3 }) {
+/** 역할 — 트러블슈팅과 같은 가로 행: 왼쪽 번호 · 제목, 오른쪽 설명. 행들이 남은 높이를 나눠 채움 */
+function RoleRows({ items }: { items: RowItem[] }) {
   return (
-    <div className={`ps-cards ps-cards--${cols}`}>
+    <ol className="ps-rows">
       {items.map((r) => (
-        <article className="ps-card" key={r.title}>
-          <h3>{r.no !== '—' && <i>{r.no}</i>}{r.title}</h3>
-          <p>{rich(r.desc)}</p>
-          <EvidenceLinks items={r.evidence} />
-        </article>
+        <li className="ps-row" key={r.title}>
+          <h3><i>{r.no}</i>{r.title}</h3>
+          <div>
+            <p>{rich(r.desc)}</p>
+            <EvidenceLinks items={r.evidence} />
+          </div>
+        </li>
       ))}
-    </div>
+    </ol>
   )
 }
 
-/** 트러블슈팅 한 건 — 위: 문제 → 원인 → 해결을 화살표로 잇고, 아래: 결과를 크게, 마지막에 배운 점 */
+/** 트러블슈팅 한 건 — 문제 · 원인 · 해결 · 결과 · 배운 점을 같은 격자의 가로 행으로 (왼쪽 단계 표, 오른쪽 내용) */
 function TroubleBody({ t }: { t: Trouble }) {
   /* 원인이 없으면 '고려한 것'이 그 자리에, 둘 다 있으면 고려한 것은 해결 칸 위에 붙인다 */
   const second = t.cause ? { label: '원인', text: t.cause } : t.options ? { label: '고려한 것', text: t.options } : null
@@ -225,8 +226,11 @@ function TroubleBody({ t }: { t: Trouble }) {
       </div>
       {(t.learned || t.evidence?.length) && (
         <div className="psf__learned">
-          {t.learned && <p><FaLightbulb aria-hidden /><strong>배운 점</strong><span>{rich(t.learned)}</span></p>}
-          <EvidenceLinks items={t.evidence} />
+          <span className="psf__tag"><i aria-hidden>{t.learned ? <FaLightbulb /> : <FaArrowUpRightFromSquare />}</i>{t.learned ? '배운 점' : '근거'}</span>
+          <div className="psf__lbody">
+            {t.learned && <p>{rich(t.learned)}</p>}
+            <EvidenceLinks items={t.evidence} />
+          </div>
         </div>
       )}
     </div>
@@ -240,27 +244,54 @@ interface DeepDiagrams {
   asides: { arch: DiagramAside; flow: DiagramAside; seq: DiagramAside }
 }
 
-/** 개요 — 배경 · 내가 한 일 · 결과 */
+/** 체크 아이콘 요점 목록 */
+function Points({ items }: { items: string[] }) {
+  return (
+    <ul className="ps-points">
+      {items.map((t) => <li key={t}><FaCircleCheck aria-hidden /><span>{rich(t)}</span></li>)}
+    </ul>
+  )
+}
+
+/** 개요 — 위: 배경 · 내가 한 일, 아래: 결과 띠 */
 function IntroBody({ p }: { p: Project }) {
   const c = p.cover
   return (
     <div className="ps-intro">
       {c.story.map((st, i) => (
-        <article className="pc__step" key={st.label}>
-          <span className="pc__label"><i>{String(i + 1).padStart(2, '0')}</i>{st.label}</span>
+        <article className="ps-intro__card" key={st.label}>
+          <span className="ps-intro__label"><i>{String(i + 1).padStart(2, '0')}</i>{st.label}</span>
           <h3>{st.head}</h3>
-          <p>{st.body}</p>
+          <Points items={st.points} />
         </article>
       ))}
-      <article className={`pc__step pc__step--result${c.result.award ? ' pc__step--award' : ''}`}>
-        <span className="pc__label"><i>03</i>결과{c.result.award && <em>🏆 {c.result.award}</em>}</span>
-        <div className="pc__nums">
+      <article className="ps-intro__card ps-intro__result">
+        <span className="ps-intro__label"><i>03</i>결과{c.result.award && <em>🏆 {c.result.award}</em>}</span>
+        <div className="ps-intro__nums">
           {c.result.numbers.map((n) => (
             <div key={n.label}><b>{n.value}</b><span>{n.label}</span></div>
           ))}
         </div>
-        <p>{c.result.note}</p>
+        <Points items={c.result.notes} />
       </article>
+    </div>
+  )
+}
+
+/** 기술 선정 — 같은 모양의 카드 한 판: 윗줄 기술, 아랫줄 설계 판단 (6열 그리드에서 개수대로 나눠 꽉 채움) */
+function TechGrid({ tech, why }: { tech: RowItem[]; why: RowItem[] }) {
+  const card = (r: RowItem, kind: 'tech' | 'why', n: number) => (
+    <article className={`ps-tg__card ps-tg__card--${kind}`} key={r.title} style={{ gridColumn: `span ${6 / n}` }}>
+      <span className="ps-tg__chip">{kind === 'tech' ? `기술 ${r.no}` : '설계 판단'}</span>
+      <h3>{r.title}</h3>
+      <p>{rich(r.desc)}</p>
+      <EvidenceLinks items={r.evidence} />
+    </article>
+  )
+  return (
+    <div className="ps-tg">
+      {tech.map((r) => card(r, 'tech', tech.length))}
+      {why.map((r) => card(r, 'why', why.length))}
     </div>
   )
 }
@@ -274,7 +305,6 @@ interface Headlines {
 
 function ProjectSlides({ p, variant, diagrams, headlines }: { p: Project; variant?: Variant; diagrams: DeepDiagrams; headlines: Headlines }) {
   const s = { p, variant }
-  const roleCols = p.roles.length % 3 === 0 && p.roles.length > 3 ? 3 : 2
   return (
     <>
       <Slide {...s} slug="intro" chapter="intro" headline={headlines.intro}>
@@ -286,17 +316,11 @@ function ProjectSlides({ p, variant, diagrams, headlines }: { p: Project; varian
       </Slide>
 
       <Slide {...s} slug="roles" chapter="roles" headline={headlines.roles}>
-        <Cards items={p.roles} cols={roleCols} />
+        <RoleRows items={p.roles} />
       </Slide>
 
       <Slide {...s} slug="tech" chapter="tech" headline={headlines.tech}>
-        <div className="ps-tech">
-          <Cards items={p.tech} cols={3} />
-          <section className="ps-why">
-            <h3 className="ps-subhead">설계 판단</h3>
-            <Cards items={p.why} cols={3} />
-          </section>
-        </div>
+        <TechGrid tech={p.tech} why={p.why} />
       </Slide>
 
       <Slide {...s} slug="flow" chapter="flow" sub="데이터 플로우" headline={diagrams.asides.flow.lead}>

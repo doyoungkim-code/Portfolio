@@ -39,7 +39,8 @@ export interface Shot {
 export interface CoverStory {
   label: string
   head: string
-  body: string
+  /** 줄글 대신 한 줄씩 끊어 읽는 요점 */
+  points: string[]
 }
 export interface CoverNumber {
   value: string
@@ -50,7 +51,7 @@ export interface ProjectCoverData {
   catch: string
   facts: { k: string; v: string }[]
   story: [CoverStory, CoverStory]
-  result: { numbers: CoverNumber[]; note: string; award?: string }
+  result: { numbers: CoverNumber[]; notes: string[]; award?: string }
 }
 
 /** 회고 — 배움 몇 줄 + 마지막에 굵게 쓰는 교훈 한 문장 (레퍼런스 노트 형식) */
@@ -78,12 +79,12 @@ export const project1 = {
       {
         label: '배경',
         head: '교육생만 들어오는 공간이 필요했습니다',
-        body: '에브리타임처럼 쓰되 SSAFY 교육생만 가입하는 폐쇄형 커뮤니티입니다. 가입 자격은 Mattermost 본인 인증으로 보증했습니다.',
+        points: ['에브리타임처럼 쓰되 **SSAFY 교육생만 가입**하는 폐쇄형 커뮤니티', '가입 자격은 **Mattermost 본인 인증**으로 보증', '게시판 · 실시간 채팅 · 팀/스터디 매칭을 한 앱에'],
       },
       {
         label: '내가 한 일',
         head: '가입부터 채팅 · 매칭까지 백엔드를 구현했습니다',
-        body: 'JWT 이중 토큰 · 본인 인증, 게시판, STOMP 실시간 채팅, 팀 매칭 생명주기, FCM 푸시를 구현했습니다. ERD는 팀원과 함께 설계했습니다.',
+        points: ['**JWT 이중 토큰** · Mattermost 본인 인증', '게시판 · **STOMP 실시간 채팅**', '팀 매칭 생명주기 · **FCM 푸시**', 'ERD는 팀원과 **공동 설계**'],
       },
     ],
     result: {
@@ -92,7 +93,7 @@ export const project1 = {
         { value: '2', label: '스토어 출시' },
         { value: '5개월', label: '운영 (팀)' },
       ],
-      note: '원스토어 · 앱스토어 출시 1주 만에 100명이 넘게 가입했습니다. 팀이 AWS EC2에 배포해 수료(2026.06)까지 운영했습니다.',
+      notes: ['원스토어 · 앱스토어 출시 **1주 만에 100명 이상 가입**', '팀이 AWS EC2에 배포해 **수료(2026.06)까지 운영**'],
     },
   } as ProjectCoverData,
   stack: ['java', 'spring', 'postgres', 'redis'] as TechKey[],
@@ -203,12 +204,12 @@ export const project2 = {
       {
         label: '문제',
         head: '2초 목표는 그대로인데, 서버가 사라졌습니다',
-        body: '기업의 목표는 발화 후 2초 이내 번역이었습니다. 그런데 명세가 전제한 고사양 서버 지원이 무산되었습니다.',
+        points: ['기업 목표: 발화 후 **2초 이내 번역**', '명세가 전제한 **고사양 서버 지원이 무산**', '강의실 PC에는 **관리자 권한도 없음**'],
       },
       {
         label: '내가 한 일',
         head: '실행 결과로 방향을 정하고, 설치까지 책임졌습니다',
-        body: '팀장으로서 노트북에서 직접 돌려 보고 정하자고 제안했고, 3주 검증 끝에 온디바이스로 전환했습니다. AI 모델이 든 앱을 관리자 권한 없는 강의실 PC에도 설치되도록 패키징했습니다.',
+        points: ['팀장으로서 **노트북에서 직접 돌려 보고** 정하자고 제안', '3주 검증 끝에 **온디바이스로 전환**', 'AI 모델이 든 앱을 **권한 없이 설치**되도록 패키징'],
       },
     ],
     result: {
@@ -217,7 +218,7 @@ export const project2 = {
         { value: '3위', label: '전국 전시발표회 · 117팀' },
         { value: '2초', label: '목표 지연 유지' },
       ],
-      note: '시연에서 발화 뒤 2초 안에 자막과 음성이 나오는 것을 확인했습니다.',
+      notes: ['시연에서 발화 뒤 **2초 안에 자막 · 음성** 확인', '고사양 서버 없이 **노트북 한 대로 시연**'],
       award: '삼성청년SW·AI아카데미 · 2026',
     },
   } as ProjectCoverData,
