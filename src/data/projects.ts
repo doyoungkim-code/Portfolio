@@ -160,12 +160,12 @@ export const project1 = {
       problem: '웹, Android, iOS 팀의 요청에 맞춰 API를 5차까지 수정해야 했습니다.',
       cause: '처음 명세에 메서드와 엔드포인트만 적고 Request, Response body를 빠뜨렸습니다. DB를 API 설계보다 먼저 만들어 순서도 어긋났습니다.',
       solution: 'Request, Response body를 **필드 단위로 채워** 명세를 다시 쓰고 Swagger로 문서화했습니다.',
-      result: '클라이언트의 재요청이 줄었습니다.',
+      result: '5차 명세를 확정한 뒤로는 출시까지 클라이언트의 명세 변경 요청이 따로 없었습니다.',
       learned: '처음에는 엔드포인트만 정해도 충분하다고 생각했지만, 세 클라이언트와 맞춰 보니 필드까지 먼저 합의해야 했습니다.',
     },
     {
       title: '회원탈퇴를 완전 삭제로 바꾼 뒤 4일간 이어진 FK 오류',
-      problem: '탈퇴 뒤에도 개인 정보가 남는 부담 때문에 soft delete였던 탈퇴를 완전 삭제로 바꿨습니다. 그러자 FK 오류가 4일간 이어졌습니다(출시 전).',
+      problem: '탈퇴 뒤에도 개인 정보가 남는 부담 때문에 soft delete였던 탈퇴를 완전 삭제로 바꿨습니다. 지워진 회원을 참조하는 도메인이 하나를 고치면 다른 곳에서 드러나는 식이라, 원인을 모두 찾는 데 4일이 걸렸습니다(출시 전).',
       cause: '팀 리더, 게시글, 댓글, 팀 소속이 지워진 회원을 계속 참조하고 있었습니다.',
       decision: '**활동 중인 팀이나 스터디가 있으면 탈퇴를 막고**, 그 외에는 계정을 완전 삭제했습니다. 게시글과 댓글은 soft delete 처리하고 작성자 연결만 끊어 댓글 트리를 보존했습니다. 좋아요, 스크랩, 채팅, 포트폴리오, 알림 같은 회원 데이터는 삭제하고, 리더였던 팀과 스터디는 리더를 null로 처리했습니다.',
       result: '출시 후 운영하는 동안 **탈퇴로 생긴 오류가 없었습니다**.',
@@ -189,7 +189,7 @@ export const project1 = {
       'Refresh Token을 **Redis에 저장**해 로그아웃과 탈퇴 때 지우고, 재발급할 때마다 새 토큰으로 바꾸겠습니다.',
       'DB를 먼저 만들고 API를 나중에 설계해 수정이 늘었습니다. 다음에는 **API 명세를 먼저 합의한 뒤** ERD를 맞추겠습니다.',
     ],
-    lesson: 'Refresh Token을 서버에 저장하지 않아, 로그아웃하거나 탈퇴해도 이미 발급된 토큰을 무효화할 수 없는 구조로 남았습니다.',
+    lesson: '모바일에서 재로그인을 줄이려고 Refresh Token 만료를 1년으로 잡았지만, 서버에 저장하지 않아 로그아웃하거나 탈퇴해도 이미 발급된 토큰을 무효화할 수 없었습니다.',
     link: { label: '블로그 회고 전문', url: 'https://dyomyo.tistory.com/118' },
   } as Retro,
 }
@@ -226,8 +226,8 @@ export const project2 = {
         { rank: '3위', title: '전국 전시발표회', detail: '전국 117팀 중', national: true },
         { rank: '1위', title: '본선 자율 프로젝트', detail: '본선 11팀 중' },
       ],
-      numbers: [{ value: '2초', label: '시연 기준 발화 → 자막, 음성' }],
-      notes: ['최종 시연에서 발화 뒤 **2초 안에 자막과 음성**이 나오는 것 확인'],
+      numbers: [{ value: '2초', label: '팀 측정, 발화 → 자막, 음성' }],
+      notes: ['최종 시연에서 발화 뒤 **2초 안에 자막과 음성**이 나오는 것 확인(AI 파트 팀원 측정)'],
       award: '삼성청년SW·AI아카데미 · 2026',
     },
   } as ProjectCoverData,
@@ -263,7 +263,7 @@ export const project2 = {
   ] as RowItem[],
   /* 기술 선정 — Electron은 본인 경험, PyInstaller · Inno Setup은 저장소 설치 문서 · installer.iss 기준 */
   tech: [
-    { no: '01', title: 'Electron', desc: '혼자 스케줄러 앱을 만들며 익힌 Electron을 팀 프로젝트에 적용했습니다. 팀이 만든 웹 화면을 데스크톱 앱으로 감싸고, Python 백엔드 실행 파일을 앱 안에 함께 넣어(extraResources) **하나의 프로그램으로 실행**되게 했습니다.' },
+    { no: '01', title: 'Electron', desc: '혼자 스케줄러 앱을 만들며 익힌 Electron을 팀 프로젝트에 적용했습니다. 팀이 만든 웹 화면을 데스크톱 앱으로 감싸고, Python 백엔드 실행 파일을 앱 안에 함께 넣어(extraResources) **하나의 프로그램으로 실행**되게 했습니다.', evidence: [{ label: '스케줄러 첫 커밋', url: 'https://github.com/doyoungkim-code/cube_scheduler/commit/cda02afeb4563754000ad13668660d627df4da5a' }] },
     { no: '02', title: 'PyInstaller', desc: '강의실 PC에 **Python을 따로 설치하지 않아도 되도록** FastAPI 백엔드와 의존성을 실행 파일 하나로 묶었습니다.' },
     { no: '03', title: 'Inno Setup', desc: '4GB가 넘는 설치 데이터를 electron-builder 기본 설치본(NSIS)으로 빌드하면 **mmap 오류로 압축에 실패**해 Inno Setup으로 바꿨습니다. 사용자 단위 설치와 설치 전 디스크 여유 공간 검사도 이 설치 스크립트에 넣었습니다.', evidence: [{ label: '디스크 검사', url: `${BUNMIN_COMMIT}/63981e1c17989b96d863ad974c7dd794176cb796` }] },
   ] as RowItem[],
@@ -278,7 +278,7 @@ export const project2 = {
       options: '클라우드 GPU 서버 대여, 기능과 목표 축소, 노트북 한 대에서 모든 AI를 처리하는 온디바이스를 두고 팀 의견이 크게 갈렸습니다.',
       decision: '**노트북에서 모델을 직접 실행한 결과로 정하자고 제안**했습니다. GPU 서버는 비용과 강의실의 서버, 네트워크 의존 때문에 제외했고, 축소안은 온디바이스가 가능하다는 것을 확인하면서 필요가 없어졌습니다.',
       solution: '3주간 검증한 끝에 온디바이스 앱으로 방향을 바꾸고, 요구사항 명세와 일정을 다시 짰습니다.',
-      result: '고사양 서버 없이 완성했고, 최종 시연에서 **발화 뒤 2초 안에 자막과 음성**이 나오는 것을 확인했습니다. 본선 1위(11팀), 전국 3위(117팀)를 받았습니다.',
+      result: '고사양 서버 없이 완성했고, 최종 시연에서 **발화 뒤 2초 안에 자막과 음성**이 나오는 것을 확인했습니다(팀원 측정). 본선 1위(11팀), 전국 3위(117팀)를 받았습니다.',
     },
     {
       title: '개발 환경에선 되던 AI 기능이 설치본에서 멈춤',

@@ -11,9 +11,9 @@ const TONES: Record<Tone, { hi: string; mid: string; lo: string; edge: string; i
 export const toneOf = (rank: string): Tone => (rank.startsWith('1') ? 'gold' : rank.startsWith('2') ? 'silver' : 'bronze')
 
 /** 리본 달린 메달 — 위: V자 리본 두 줄, 아래: 테두리 있는 원판과 순위 숫자 */
-export function MedalIcon({ rank, className, label = true }: { rank: string; className?: string; label?: boolean }) {
+export function MedalIcon({ rank, className, label = true, tone = 'gold' }: { rank: string; className?: string; label?: boolean; tone?: Tone }) {
   const id = useId().replace(/:/g, '')
-  const t = TONES[toneOf(rank)]
+  const t = TONES[tone]
   const m = rank.match(/^(\d+)(.*)$/)
   return (
     <svg className={className} viewBox="0 0 100 132" aria-hidden>
@@ -61,7 +61,7 @@ export function MedalIcon({ rank, className, label = true }: { rank: string; cla
 /** 메달 카드 — 리본 메달, 옆에 대회 · 규모 */
 export function Medal({ a }: { a: CoverAward }) {
   return (
-    <div className={`aw-medal aw-medal--${toneOf(a.rank)}${a.national ? ' aw-medal--national' : ''}`}>
+    <div className={`aw-medal${a.national ? ' aw-medal--national' : ''}`}>
       {a.national && <span className="aw-medal__ribbon">NATIONAL</span>}
       <MedalIcon rank={a.rank} className="aw-medal__icon" />
       <div className="aw-medal__txt">

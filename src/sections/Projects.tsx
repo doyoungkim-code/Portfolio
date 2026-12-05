@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react'
 import type { ReactNode } from 'react'
 import { FaArrowRight, FaArrowUpRightFromSquare, FaCircleCheck, FaGithub, FaLightbulb, FaMagnifyingGlass, FaPenNib, FaScrewdriverWrench, FaTriangleExclamation, FaTrophy } from 'react-icons/fa6'
-import { CountUp, Medal, MedalIcon, toneOf } from '../components/Award'
+import { CountUp, Medal, MedalIcon } from '../components/Award'
 import { Cover } from '../components/Cover'
 import { Reveal } from '../components/Reveal'
 import { EvidenceLinks } from '../components/rows'
@@ -79,7 +79,7 @@ function ProjectCover({ p, variant }: { p: Project; variant?: Variant }) {
             <Reveal delay={0.11}>
               <ul className="pc__awards" aria-label="수상">
                 {c.result.awards.map((a) => (
-                  <li key={a.title} className={`is-${toneOf(a.rank)}${a.national ? ' is-national' : ''}`}>
+                  <li key={a.title} className={a.national ? 'is-national' : undefined}>
                     <MedalIcon rank={a.rank} label={false} className="pc__awards-medal" />
                     <span>{a.title}</span>
                     <b>{a.rank}</b>
